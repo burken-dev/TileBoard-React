@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { translate } from '../i18n/translations';
 import { useAppStore } from '../store';
 
 // ponytail: sync React connection state to the inline offline shell in index.html
@@ -33,7 +34,9 @@ export default function ConnectionOverlay() {
     if (status === 'reconnecting' || (!online && status !== 'ready')) {
       window.dispatchEvent(new CustomEvent('tb-reconnecting'));
     } else if (status === 'error') {
-      window.dispatchEvent(new CustomEvent('tb-offline', { detail: 'Connection error' }));
+      window.dispatchEvent(
+        new CustomEvent('tb-offline', { detail: translate(config.locale, 'connection.error') }),
+      );
     } else if (status === 'ready' && online) {
       window.dispatchEvent(new CustomEvent('tb-ready'));
     }

@@ -14,6 +14,11 @@ describe('getDateLocale', () => {
     expect(getDateLocale('SV-SE')?.code).toBe('sv');
   });
 
+  it('registers en', () => {
+    expect(getDateLocale('en')?.code).toBe('en-US');
+    expect(getDateLocale('en-gb')?.code).toBe('en-US');
+  });
+
   it('returns undefined for an unknown or missing locale', () => {
     expect(getDateLocale('xx')).toBeUndefined();
     expect(getDateLocale(undefined)).toBeUndefined();

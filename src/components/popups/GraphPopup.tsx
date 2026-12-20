@@ -1,5 +1,6 @@
 import { lazy, Suspense, type CSSProperties } from 'react';
 import type { TileConfig } from '../../config/types';
+import { translate } from '../../i18n/translations';
 import { useAppStore } from '../../store';
 import { entityTitle, getItemEntity } from '../../utils/entity';
 import { getItemFieldValue } from '../../utils/fields';
@@ -17,6 +18,7 @@ export default function GraphPopup() {
 
 function GraphPopupContent({ item }: { item: TileConfig }) {
   const closeGraph = useAppStore((s) => s.closeGraph);
+  const locale = useAppStore((s) => s.config.locale);
   const states = useAppStore((s) => s.entities);
 
   const entity = getItemEntity(item, states);
@@ -42,7 +44,7 @@ function GraphPopupContent({ item }: { item: TileConfig }) {
         <div className="history-popup-container history-popup-container--canvas">
           <div className="history-popup--canvas">
             <div className="history-popup--placeholder">
-              {isLoading && !error && <span>Loading history data...</span>}
+              {isLoading && !error && <span>{translate(locale, 'graph.loading')}</span>}
               {error && <span>{error}</span>}
             </div>
             {!isLoading && !error && model && (
