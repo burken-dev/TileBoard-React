@@ -58,4 +58,32 @@ describe('Notifications', () => {
     fireEvent.click(container.querySelector('.noty-close')!);
     expect(getAppStore().notifications).toHaveLength(0);
   });
+
+  it('strips script and event-handler attributes from message HTML', () => {
+    const { container } = render(<Notifications />);
+    act(() => {
+      getAppStore().addNotification({
+        id: 6,
+        message: '<img src="x" onerror="alert(1)"><script>alert(1)</script>säkert',
+      });
+    });
+    const msg = container.querySelector('.noty-message')!;
+    expect(msg.querySelector('script')).toBeNull();
+    expect(msg.querySelector('img')?.getAttribute('onerror')).toBeNull();
+    expect(msg.textContent).toContain('säkert');
+  });
+
+  it('keeps safe HTML in notification message', () => {
+    const { container } = render(<Notifications />);
+    act(() => {
+      getAppStore().addNotification({
+        id: 7,
+        message: '<b>fet</b> <a href="https://example.com">länk</a>',
+      });
+    });
+    const messages = container.querySelectorAll('.noty-message');
+    const msg = messages[messages.length - 1]!;
+    expect(msg.querySelector('b')?.textContent).toBe('fet');
+    expect(msg.querySelector('a')?.getAttribute('href')).toBe('https://example.com');
+  });
 });

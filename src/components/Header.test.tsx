@@ -54,4 +54,16 @@ describe('Header', () => {
     expect(container.querySelectorAll('.header-item')).toHaveLength(1);
     expect(container.innerHTML).not.toContain('hidden');
   });
+
+  it('strips script elements from custom_html', () => {
+    const { container } = render(
+      <Header
+        header={{
+          right: [{ type: 'custom_html', html: '<b>Hi</b><script>alert(1)</script>' }],
+        }}
+      />,
+    );
+    expect(container.querySelector('script')).toBeNull();
+    expect(container.querySelector('.header-item.-custom_html')?.innerHTML).toContain('<b>Hi</b>');
+  });
 });

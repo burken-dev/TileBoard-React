@@ -1,4 +1,5 @@
 import { useAppStore } from '../store';
+import { parseHtmlToReact } from '../utils/htmlParser';
 
 export default function Notifications() {
   const notifications = useAppStore((s) => s.notifications);
@@ -27,7 +28,7 @@ export default function Notifications() {
                 <i className={'mdi ' + noty.icon} />
               </div>
             ) : null}
-            <div className="noty-message" dangerouslySetInnerHTML={{ __html: noty.message ?? '' }} />
+            <div className="noty-message">{parseHtmlToReact(noty.message ?? '')}</div>
           </div>
           {noty.lifetime ? (
             <div className="noty-lifetime">
