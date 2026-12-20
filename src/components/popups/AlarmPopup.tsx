@@ -1,5 +1,7 @@
+import { useRef } from 'react';
 import { translate } from '../../i18n/translations';
 import { useAppStore } from '../../store';
+import { usePopupBehavior } from './usePopupBehavior';
 import { entityState, getItemEntity } from '../../utils/entity';
 
 export default function AlarmPopup() {
@@ -11,6 +13,8 @@ export default function AlarmPopup() {
   const inputAlarmDigit = useAppStore((s) => s.inputAlarmDigit);
   const clearAlarmCode = useAppStore((s) => s.clearAlarmCode);
   const actionAlarm = useAppStore((s) => s.actionAlarm);
+  const ref = useRef<HTMLDivElement>(null);
+  usePopupBehavior(ref, closeAlarm, !!activeAlarm);
 
   if (!activeAlarm) return null;
   const entity = getItemEntity(activeAlarm, states);
@@ -19,12 +23,17 @@ export default function AlarmPopup() {
   const armed = entity.state !== 'disarmed';
 
   return (
-    <div className="alarm-popup">
+    <div className="alarm-popup" ref={ref}>
       <div className="alarm-popup-overlay" onClick={() => closeAlarm()} />
       <div className={'alarm-popup-container' + (hasCode ? '' : ' -no-code')}>
-        <div className="alarm-popup-close" onClick={() => closeAlarm()}>
+        <button
+          type="button"
+          className="alarm-popup-close"
+          aria-label={translate(locale, 'popup.close')}
+          onClick={() => closeAlarm()}
+        >
           <i className="mdi mdi-close" />
-        </div>
+        </button>
 
         <div className="alarm-popup-state">
           <span>{entityState(activeAlarm, entity, states)}</span>

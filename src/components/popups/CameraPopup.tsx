@@ -1,4 +1,7 @@
+import { useRef } from 'react';
+import { translate } from '../../i18n/translations';
 import { useAppStore } from '../../store';
+import { usePopupBehavior } from './usePopupBehavior';
 import { getCameraList, getFullscreenEntity } from '../../utils/cameras';
 import { entityTitle } from '../../utils/entity';
 import { resolveTile } from '../../utils/fields';
@@ -12,6 +15,8 @@ export default function CameraPopup() {
   const openCamera = useAppStore((s) => s.openCamera);
   const entities = useAppStore((s) => s.entities);
   const config = useAppStore((s) => s.config);
+  const ref = useRef<HTMLDivElement>(null);
+  usePopupBehavior(ref, closeCamera, !!activeCamera);
 
   if (!activeCamera) return null;
   const entity = getFullscreenEntity(activeCamera, entities);
@@ -19,12 +24,17 @@ export default function CameraPopup() {
   const fullscreen = resolveTile(activeCamera.fullscreen, entity, entities);
 
   return (
-    <div className="camera-popup">
+    <div className="camera-popup" ref={ref}>
       <div className="camera-popup-container">
         <div className="camera-popup-title">
-          <div className="camera-popup-close" onClick={() => closeCamera()}>
+          <button
+            type="button"
+            className="camera-popup-close"
+            aria-label={translate(config.locale, 'popup.close')}
+            onClick={() => closeCamera()}
+          >
             <i className="mdi mdi-close" />
-          </div>
+          </button>
           {entityTitle(activeCamera, entity, entities)}
         </div>
 
