@@ -9,7 +9,10 @@ export default function Notifications() {
   const config = useAppStore((s) => s.config);
 
   return (
-    <div className={'noties-container -' + (config.notiesPosition ?? 'right')}>
+    <div
+      className={'noties-container -' + (config.notiesPosition ?? 'right')}
+      aria-live="polite"
+    >
       {notifications.map((noty) => (
         <div
           key={String(noty.id)}
@@ -19,9 +22,14 @@ export default function Notifications() {
         >
           <div className="noty-header">
             {noty.title ? <div className="noty-title">{noty.title}</div> : null}
-            <div className="noty-close" onClick={() => removeNotification(noty.id as string | number)}>
+            <button
+              type="button"
+              className="noty-close"
+              aria-label={translate(config.locale, 'notifications.close')}
+              onClick={() => removeNotification(noty.id as string | number)}
+            >
               <i className="mdi mdi-close" />
-            </div>
+            </button>
           </div>
           <div className="noty-content">
             {noty.icon ? (
@@ -42,9 +50,13 @@ export default function Notifications() {
         </div>
       ))}
       {notifications.length > 1 ? (
-        <div className="noties-button" onClick={() => clearNotifications()}>
+        <button
+          type="button"
+          className="noties-button"
+          onClick={() => clearNotifications()}
+        >
           {translate(config.locale, 'notifications.clearAll')}
-        </div>
+        </button>
       ) : null}
     </div>
   );

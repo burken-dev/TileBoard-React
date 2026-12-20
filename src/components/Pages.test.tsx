@@ -71,6 +71,8 @@ describe('Pages', () => {
     const { container } = render(<Pages />);
     const items = container.querySelectorAll('.pages-menu--item');
     expect(items).toHaveLength(2);
+    expect(items[0].tagName).toBe('BUTTON');
+    expect(items[0].getAttribute('aria-label')).toBeTruthy();
     fireEvent.click(items[1]);
     expect(items[1].className).toContain('-active');
     expect(items[0].className).not.toContain('-active');
