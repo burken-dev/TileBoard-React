@@ -1,12 +1,25 @@
 # TileBoard
 
-This is a simple yet highly customizable dashboard for Home Assistant. The main goal of this project was to create a simple dashboard with an easy way to edit and add functionality with minimum knowledge of javascript and html.
+This is a highly customizable dashboard for Home Assistant, built for a wall tablet or kiosk display. Editing and adding functionality requires basic JavaScript knowledge — the whole dashboard is defined in a `config.js` file.
 
-This repository is a React + TypeScript rewrite of the original AngularJS [TileBoard](https://github.com/resoai/TileBoard) by [resoai](https://github.com/resoai). All configuration formats, tile types, and behaviors from the original have been ported; the config file keeps the same shape, but uses plain string literals instead of the legacy global constants.
+This repository is a React + TypeScript rewrite of the original AngularJS TileBoard. Tile types and behaviors were ported, but the configuration format is new: plain string literals replace the legacy global constants, and configs are not drop-in compatible. See [docs/migration-from-original-tileboard.md](docs/migration-from-original-tileboard.md) for migrating an old config.
+
+## Who TileBoard is for
+
+TileBoard-React is a **wall tablet / kiosk dashboard for technical users**: people comfortable writing a JavaScript config file who want exact control over layout, multiple dashboards, camera streams, a screensaver with slides, and an offline-capable shell that runs unattended on a tablet.
+
+**Non-goals** (deliberate, see the competitive analysis in `docs/analysis/`):
+
+* No GUI editor. If you want click-to-build dashboards, use Home Assistant's built-in Lovelace dashboards instead.
+* No Lovelace custom card or panel — TileBoard is a standalone app.
+* No SSR, routing framework, or energy dashboard.
+* "Parity" with the original TileBoard is frozen. The original repository is gone (a maintained fork is linked below); migrating an old config with the migration guide replaces parity as the compatibility story.
+
+New tile types or features need a demonstrated kiosk need (open an issue describing it first). Core maintenance — fixes, validation, security, accessibility — takes priority over feature growth. A new tile type must also land with an entry in the mock test config (`public/config/test.js`), a mock entity, and a row in the tile list below.
 
 ## Links
 
-* [Original TileBoard](https://github.com/resoai/TileBoard)
+* [Original TileBoard (fork)](https://github.com/CrilleBaba/TileBoard)
 
 ## Screenshots
 
@@ -454,7 +467,8 @@ The `type` field accepts the following string literals:
 'cover', 'cover_toggle', 'fan', 'input_boolean', 'light', 'text_list', 'input_number',
 'input_select', 'input_datetime', 'camera', 'camera_thumbnail', 'camera_stream', 'scene',
 'slider', 'iframe', 'door_entry', 'weather', 'climate', 'media_player', 'custom', 'alarm',
-'weather_list', 'vacuum', 'popup_iframe', 'dimmer_switch', 'gauge', 'graph', 'image'
+'weather_list', 'vacuum', 'popup_iframe', 'dimmer_switch', 'gauge', 'graph', 'image',
+'multi' // React-specific: rotates between child tiles in `items`
 ```
 
 ### Slider config (used for 'slider' tiles and 'light'.sliders)
@@ -504,7 +518,7 @@ As you may notice we use `@`/`&` prefixes to get a value inside objects (entitie
 * `@` is relative to the current entity: `@attributes.friendly_name`, `@state`
 * `&` is global and requires at least three dot-separated segments: `&sensor.kitchen_temp.state`, `&sensor.kitchen_temp.attributes.unit_of_measurement`
 
-Read more in the [original wiki article](https://github.com/resoai/TileBoard/wiki/Templates).
+Template syntax is covered by the examples above and in `public/config/config.example.js`.
 
 ### Events
 
@@ -615,7 +629,7 @@ All legacy themes are supported via `customTheme`: `transparent`, `material`, `w
 
 ## Tablet and mobile configuration
 
-For tablet configuration use the `'compact'` theme and reduce padding. For mobile setups check the [original wiki article](https://github.com/resoai/TileBoard/wiki/Mobile-configuration).
+For tablet configuration use the `'compact'` theme and reduce padding. On narrow screens the same config reflows; the mock config's "Layout torture" page shows the extremes.
 
 ## Breaking changes vs the original
 
