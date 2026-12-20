@@ -32,9 +32,9 @@ describe('parseHtmlToReact', () => {
     expect(el.style.fontSize).toBe('14px');
   });
 
-  it('sanitizes dangerous tags such as script, iframe, object, embed, link, meta, applet, frame, and frameset', () => {
+  it('sanitizes dangerous tags such as script, iframe, object, embed, link, meta, base, applet, frame, and frameset', () => {
     const html =
-      '<div>Safe Content<script>alert("hack")</script><iframe src="evil.com"></iframe><object data="evil.swf"></object><embed src="evil.swf"><link rel="stylesheet" href="evil.css"><meta http-equiv="refresh" content="0"></div>';
+      '<div>Safe Content<script>alert("hack")</script><iframe src="evil.com"></iframe><object data="evil.swf"></object><embed src="evil.swf"><link rel="stylesheet" href="evil.css"><meta http-equiv="refresh" content="0"><base href="https://evil.example/"></div>';
     const reactNode = parseHtmlToReact(html);
     const { container } = render(React.createElement('div', null, reactNode));
 
@@ -44,6 +44,7 @@ describe('parseHtmlToReact', () => {
     expect(container.querySelector('embed')).toBeNull();
     expect(container.querySelector('link')).toBeNull();
     expect(container.querySelector('meta')).toBeNull();
+    expect(container.querySelector('base')).toBeNull();
     expect(container.textContent).toBe('Safe Content');
   });
 
