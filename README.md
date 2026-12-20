@@ -88,7 +88,8 @@ var CONFIG = {
    /* serverUrl: The URL to your HomeAssistant server */
    serverUrl: 'http://hassio.local:8123',
    /* authToken: Optional long-lived token that you can create in your HomeAssistant.
-    * Only recommended when TileBoard is not exposed to the internet.
+    * Stored in plaintext in this file — see SECURITY.md for the threat model.
+     * Only recommended when TileBoard is not exposed to the internet.
     */
    authToken: null,
    /* pingConnection: Set to false to disable pinging of the websocket connection.
