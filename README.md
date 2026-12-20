@@ -28,6 +28,20 @@ For development against a local Home Assistant instance run `npm run dev` and op
 
 A Docker image is provided. It builds the app and serves the static files with nginx on port `80`.
 
+Quick start with the published image (from v0.1.0):
+
+```sh
+docker pull ghcr.io/burken-dev/tileboard:v0.1.0
+mkdir -p ./tileboard-config
+cp config.example.js ./tileboard-config/config.js   # then edit serverUrl + authToken
+docker run -d --name tileboard -p 80:80 -v "$PWD/tileboard-config:/app/config" ghcr.io/burken-dev/tileboard:v0.1.0
+```
+
+Then open `http://<your-host>/`. Coming from the original TileBoard? Follow
+[docs/migration-from-original-tileboard.md](docs/migration-from-original-tileboard.md).
+
+Alternatively, build the image yourself:
+
 ```sh
 docker build -t tileboard .
 docker run -d \
