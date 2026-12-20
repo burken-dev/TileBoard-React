@@ -24,6 +24,18 @@ describe('usePopupBehavior', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('only the focused popup reacts to Escape when popups are stacked', () => {
+    const firstClose = vi.fn();
+    render(<Harness onClose={firstClose} />);
+    const secondClose = vi.fn();
+    render(<Harness onClose={secondClose} />);
+    // The second popup moved focus into itself on mount
+    expect(document.activeElement?.textContent).toBe('första');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(firstClose).not.toHaveBeenCalled();
+    expect(secondClose).toHaveBeenCalledTimes(1);
+  });
+
   it('moves focus into the popup on mount', () => {
     render(<Harness onClose={() => {}} />);
     expect(document.activeElement?.textContent).toBe('första');
