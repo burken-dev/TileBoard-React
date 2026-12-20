@@ -275,7 +275,7 @@ function tileShape(nested: boolean) {
       .optional(),
     loading: z.boolean().optional(),
     controlsEnabled: z.boolean().optional(),
-    items: z.array(tileSchema).optional(),
+    items: z.array(multiChildSchema).optional(),
     autorotate: field(z.number()).optional(),
     fallback: z.boolean().optional(),
     key: z.string().optional(),
@@ -289,6 +289,15 @@ const tileSchema: z.ZodType<TileConfig> = z.lazy(
 );
 const nestedTileSchema: z.ZodType<TileConfig> = z.lazy(
   () => z.strictObject(tileShape(true)) as unknown as z.ZodType<TileConfig>,
+);
+// Multi-tile children: MultiTile clones each child with position [0, 0], so a
+// child's position is meaningless at runtime — keep it optional (id stays required).
+const multiChildSchema: z.ZodType<TileConfig> = z.lazy(
+  () =>
+    z.strictObject({
+      ...tileShape(false),
+      position: tilePositionSchema.optional(),
+    }) as unknown as z.ZodType<TileConfig>,
 );
 
 const groupSchema: z.ZodType<GroupConfig> = z.strictObject({

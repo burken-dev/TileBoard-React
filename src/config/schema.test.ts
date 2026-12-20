@@ -248,6 +248,30 @@ describe('validateConfig', () => {
     expect(result.ok).toBe(true);
   });
 
+  it('accepts multi children without position (runtime clones with [0, 0])', () => {
+    const config = {
+      ...minimalValidConfig,
+      pages: [
+        {
+          groups: [
+            {
+              items: [
+                {
+                  type: 'multi' as const,
+                  id: 'main',
+                  position: [0, 0],
+                  items: [{ type: 'switch' as const, id: 'switch.test' }],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    const result = validateConfig(config);
+    expect(result.ok).toBe(true);
+  });
+
   it('rejects unknown top-level key', () => {
     const config = { ...minimalValidConfig, serverURLl: 'http://x' };
     const result = validateConfig(config);
