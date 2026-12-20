@@ -2233,8 +2233,9 @@ input[type=range] {
    height: 18px;
    background: transparent;
 }
-input[type=range]:focus {
-   outline: none;
+input[type=range]:focus-visible {
+   outline: 2px solid currentColor;
+   outline-offset: 2px;
 }
 input[type=range]::-webkit-slider-runnable-track {
    width: 100%;
@@ -2303,4 +2304,28 @@ input[type=range]::-moz-range-thumb {
 @keyframes notyLifetime {
    0%   { width: 100%; }
    100%   { width: 0; }
+}
+
+// a11y: semantic buttons reusing legacy div classes + visible keyboard focus
+.pages-menu--item {
+   background: none;
+   border: none;
+   padding: 0;
+   font: inherit;
+   color: inherit;
+   cursor: pointer;
+}
+.noty-close,
+button[class$="-popup-close"] {
+   background: none;
+   border-width: 0;
+   color: inherit;
+}
+.item[role="button"]:focus-visible,
+.pages-menu--item:focus-visible,
+button[class$="-popup-close"]:focus-visible,
+.noty-close:focus-visible,
+.noties-button:focus-visible {
+   outline: 2px solid currentColor;
+   outline-offset: 2px;
 }
