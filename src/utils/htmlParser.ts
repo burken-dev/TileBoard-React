@@ -7,6 +7,7 @@ const DANGEROUS_TAGS = new Set([
   'EMBED',
   'LINK',
   'META',
+  'BASE',
   'APPLET',
   'FRAME',
   'FRAMESET',
