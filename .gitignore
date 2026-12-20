@@ -22,3 +22,6 @@ tsconfig.tsbuildinfo
 # compiled CSS (generated from .less by Vite)
 /styles/main.css
 /styles/themes.css
+
+test-results/
+playwright-report/
