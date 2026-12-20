@@ -24,16 +24,27 @@ describe('usePopupBehavior', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('only the focused popup reacts to Escape when popups are stacked', () => {
+  it('only the topmost popup reacts to Escape when popups are stacked', () => {
     const firstClose = vi.fn();
     render(<Harness onClose={firstClose} />);
     const secondClose = vi.fn();
     render(<Harness onClose={secondClose} />);
-    // The second popup moved focus into itself on mount
+    // The second popup is the topmost of the open-popups stack
     expect(document.activeElement?.textContent).toBe('första');
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(firstClose).not.toHaveBeenCalled();
     expect(secondClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes on Escape even when focus moved outside the popup', () => {
+    const onClose = vi.fn();
+    render(<Harness onClose={onClose} />);
+    // Clicking non-focusable popup content drops focus to <body>; Escape
+    // must still close the topmost popup.
+    (document.activeElement as HTMLElement).blur();
+    expect(document.activeElement).toBe(document.body);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it('moves focus into the popup on mount', () => {

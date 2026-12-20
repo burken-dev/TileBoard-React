@@ -4,6 +4,10 @@ import type { RefObject } from 'react';
 const FOCUSABLE =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+// Stack of open popup containers; only the topmost one reacts to keys, so
+// stacked popups close one at a time regardless of where focus sits.
+const openPopups: HTMLElement[] = [];
+
 /**
  * Popup a11y behavior: move focus into the popup on open, Escape closes,
  * Tab cycles inside, focus returns to the previously focused element.
@@ -23,6 +27,7 @@ export function usePopupBehavior(
     const container = ref.current;
     if (!container) return;
     const previouslyFocused = document.activeElement as HTMLElement | null;
+    openPopups.push(container);
 
     const focusables = (): HTMLElement[] =>
       Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE));
@@ -36,9 +41,7 @@ export function usePopupBehavior(
     }
 
     const onKeyDown = (e: KeyboardEvent): void => {
-      // With several popups open, only the one holding focus should react —
-      // otherwise one Escape closes every open popup.
-      if (!container.contains(document.activeElement)) return;
+      if (openPopups[openPopups.length - 1] !== container) return;
       if (e.key === 'Escape') {
         e.preventDefault();
         closeRef.current();
@@ -60,6 +63,8 @@ export function usePopupBehavior(
 
     document.addEventListener('keydown', onKeyDown);
     return () => {
+      const idx = openPopups.indexOf(container);
+      if (idx !== -1) openPopups.splice(idx, 1);
       document.removeEventListener('keydown', onKeyDown);
       previouslyFocused?.focus?.();
     };
