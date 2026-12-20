@@ -642,7 +642,7 @@ Step-by-step migration from an original TileBoard config: see [docs/migration-fr
 
 ## Contribution
 
-Please feel free to post an issue or pull request and we will sort it out.
+Please feel free to post an issue or pull request and we will sort it out. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, the pre-push gates, scope rules, and the release checklist. Security issues go through GitHub private vulnerability reporting — see [SECURITY.md](SECURITY.md).
 
 ### Dependency maintenance
 
