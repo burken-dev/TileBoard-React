@@ -74,7 +74,16 @@ async function start() {
 
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      {result.ok ? <App config={result.config} /> : <ConfigError errors={result.errors} />}
+      {result.ok ? (
+        <App config={result.config} />
+      ) : (
+        <ConfigError
+          errors={result.errors}
+          // On validation failure the config script did load, so window.CONFIG
+          // (and its locale) is available even though no validated store exists.
+          locale={(window.CONFIG as { locale?: string } | undefined)?.locale}
+        />
+      )}
     </StrictMode>,
   );
 }
