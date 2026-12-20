@@ -157,8 +157,10 @@ describe('Pages', () => {
 
     fireEvent.pointerDown(scrollItem, { clientY: 300 });
     fireEvent.pointerMove(scrollItem, { clientY: 100 });
-    // Transform should NOT be set on drag since target is in a scrollable element
-    expect(pagesEl.style.transform).toBe('translate(0, 0%)');
+    // Transform should NOT be set on drag since target is in a scrollable element.
+    // jsdom serializes the zero length as either `0` or `0px` depending on
+    // the write path, so accept both — the invariant is a zero offset.
+    expect(pagesEl.style.transform).toMatch(/^translate\(0(px)?, 0%\)$/);
   });
 
   it('input_select opens select overlay with page-overlay, choosing option calls service and closes', () => {
