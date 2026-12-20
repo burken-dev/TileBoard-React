@@ -39,6 +39,19 @@ Header `date`/`datetime` items take date-fns format tokens instead of Angular
 tokens. The default `'EEEE, LLLL dd'` works as-is; exotic legacy patterns may need
 token-by-token adjustment.
 
+## Legacy keys to remove
+
+Configs are validated strictly: an unrecognized key fails the whole config
+with the exact field path, so legacy keys with no React counterpart must be
+deleted. Known examples:
+
+| Legacy key | Found on | Action |
+|---|---|---|
+| `useHvacMode` | `climate` tiles | Delete — the React climate tile shows the mode selector when the entity exposes `hvac_modes` attributes; the legacy key has no effect |
+
+If startup shows a config error, the message names the offending key and its
+path — remove or replace it as above and reload.
+
 ## Example
 
 Before (legacy):
