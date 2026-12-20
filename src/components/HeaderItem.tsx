@@ -4,6 +4,7 @@ import type { HeaderItemConfig } from '../config/types';
 import { useAppStore } from '../store';
 import { isHidden, resolveFields } from '../utils/fields';
 import { HEADER_ITEM_FIELDS } from '../utils/fields';
+import { parseHtmlToReact } from '../utils/htmlParser';
 import { getWeatherField, getWeatherIcon, getWeatherImageStyles } from '../utils/weather';
 import Clock from './Clock';
 import DateDisplay from './DateDisplay';
@@ -27,7 +28,7 @@ function HeaderItem({ item, slideBg }: { item: HeaderItemConfig; slideBg?: strin
         </>
       )}
       {resolved.type === 'custom_html' && (
-        <div dangerouslySetInnerHTML={{ __html: (resolved.html as string | undefined) ?? '' }} />
+        <div>{parseHtmlToReact((resolved.html as string | undefined) ?? '')}</div>
       )}
       {resolved.type === 'weather' && <HeaderWeather item={item} />}
       {resolved.type === 'photo_date' && <PhotoDate bg={slideBg} format={resolved.format as string | undefined} />}
