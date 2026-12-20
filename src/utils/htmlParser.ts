@@ -13,6 +13,9 @@ const DANGEROUS_TAGS = new Set([
 ]);
 
 const DANGEROUS_PROTOCOLS = /^(?:javascript:|vbscript:|data:(?!image\/))/i;
+const DATA_IMAGE = /^data:image\//i;
+// xlink:href can carry javascript: URLs in SVG anchors and must be filtered too.
+const URL_ATTRS = new Set(['href', 'src', 'action', 'formaction', 'xlink:href']);
 
 const htmlCache = new Map<string, React.ReactNode>();
 const MAX_CACHE_SIZE = 200;
@@ -61,8 +64,11 @@ function domNodeToReact(node: Node, key: number | string): React.ReactNode {
       continue;
     }
 
-    if (name === 'href' || name === 'src' || name === 'action' || name === 'formaction') {
-      if (DANGEROUS_PROTOCOLS.test(value.trim())) {
+    if (URL_ATTRS.has(name)) {
+      const url = value.trim();
+      // data: URLs are only tolerable as images rendered via <img src>, never
+      // as link/navigation targets.
+      if (DANGEROUS_PROTOCOLS.test(url) || (DATA_IMAGE.test(url) && name !== 'src')) {
         continue;
       }
     }

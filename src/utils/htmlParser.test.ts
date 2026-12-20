@@ -83,6 +83,19 @@ describe('parseHtmlToReact', () => {
     expect(dataImg?.getAttribute('src')).toBe('data:image/png;base64,iVBORw0KGgo=');
   });
 
+  it('strips javascript: from xlink:href and data: URLs from href but keeps data:image on img src', () => {
+    const html =
+      '<svg width="10" height="10"><a id="xlink" xlink:href="javascript:alert(1)">x</a></svg><a id="data-href" href="data:image/svg+xml,%3Csvg%3E">d</a><img id="ok-img" src="data:image/png;base64,AAAA" alt="ok"/>';
+    const reactNode = parseHtmlToReact(html);
+    const { container } = render(React.createElement('div', null, reactNode));
+
+    expect(container.querySelector('#xlink')?.getAttribute('xlink:href')).toBeNull();
+    expect(container.querySelector('#data-href')?.getAttribute('href')).toBeNull();
+    expect(container.querySelector('#ok-img')?.getAttribute('src')).toBe(
+      'data:image/png;base64,AAAA',
+    );
+  });
+
   it('handles multiple root nodes using a Fragment', () => {
     const html = '<p>Paragraph 1</p><p>Paragraph 2</p>';
     const reactNode = parseHtmlToReact(html);
