@@ -35,7 +35,10 @@ export function usePopupBehavior(
       container.focus();
     }
 
-    function onKeyDown(e: KeyboardEvent): void {
+    const onKeyDown = (e: KeyboardEvent): void => {
+      // With several popups open, only the one holding focus should react —
+      // otherwise one Escape closes every open popup.
+      if (!container.contains(document.activeElement)) return;
       if (e.key === 'Escape') {
         e.preventDefault();
         closeRef.current();
@@ -53,7 +56,7 @@ export function usePopupBehavior(
         e.preventDefault();
         first.focus();
       }
-    }
+    };
 
     document.addEventListener('keydown', onKeyDown);
     return () => {
