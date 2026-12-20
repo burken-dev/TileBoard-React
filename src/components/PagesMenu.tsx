@@ -1,3 +1,4 @@
+import { translate } from '../i18n/translations';
 import { useAppStore } from '../store';
 import { isHidden, resolveFields } from '../utils/fields';
 import { PAGE_FIELDS } from '../utils/fields';
@@ -19,16 +20,22 @@ export default function PagesMenu() {
       <div className="pages-menu--items">
         {config.pages.map((p, index) => {
           const page = resolveFields(p, PAGE_FIELDS, states, null);
+          const label =
+            (page.title as string | undefined) ||
+            translate(config.locale, 'page.label', { n: String(index + 1) });
           return isHidden(page, states) ? null : (
-            <div
+            <button
+              type="button"
               key={index}
               className={
                 'pages-menu--item' + (index === activePage ? ' -active' : '')
               }
+              aria-label={label}
+              aria-current={index === activePage ? 'page' : undefined}
               onClick={() => openPage(index)}
             >
               <i className={'mdi ' + ((page.icon as string | undefined) ?? '')} />
-            </div>
+            </button>
           );
         })}
       </div>

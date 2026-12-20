@@ -3,6 +3,34 @@ import { callService } from '../ha/services';
 import { getAppStore } from '../store';
 import { callFunction } from '../utils/functions';
 
+const CLICKABLE_TYPES = new Set([
+  'switch',
+  'light',
+  'fan',
+  'input_boolean',
+  'lock',
+  'cover_toggle',
+  'vacuum',
+  'automation',
+  'script',
+  'scene',
+  'input_select',
+  'input_datetime',
+  'camera',
+  'camera_thumbnail',
+  'camera_stream',
+  'alarm',
+  'door_entry',
+  'popup_iframe',
+  'dimmer_switch',
+  'graph',
+]);
+
+/** Mirrors the types `entityClick` handles, plus tiles with a custom action. */
+export function isClickableTile(item: TileConfig): boolean {
+  return typeof item.action === 'function' || CLICKABLE_TYPES.has(item.type);
+}
+
 export function entityClick(item: TileConfig, entity: HaEntity | null): void {
   if (typeof item.action === 'function') {
     callFunction(item.action, [item, entity]);

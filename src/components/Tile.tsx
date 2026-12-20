@@ -3,7 +3,7 @@ import type React from 'react';
 import type { HaEntity, PageConfig, TileConfig } from '../config/types';
 import { useLongPress } from '../hooks/useLongPress';
 import { useAppStore, useEntities } from '../store';
-import { entityClick, entityLongPress } from '../tiles/actions';
+import { entityClick, entityLongPress, isClickableTile } from '../tiles/actions';
 import {
   entityState,
   entitySubtitle,
@@ -87,10 +87,26 @@ function Tile({ item, page }: TileProps) {
   const freezed =
     activePage !== config.pages.indexOf(page) || activeCamera !== null || screensaverShown;
 
+  const clickable = isClickableTile(item);
   return (
     <div
       className={'item ' + itemClasses(resolved, entity, loading, isSelectOpened).join(' ')}
       style={styles}
+      role={clickable ? 'button' : undefined}
+      tabIndex={clickable ? 0 : undefined}
+      onKeyDown={
+        clickable
+          ? (e) => {
+              if (e.target !== e.currentTarget) return;
+              if (e.key === 'Enter') {
+                entityClick(item, entity);
+              } else if (e.key === ' ') {
+                e.preventDefault();
+                entityClick(item, entity);
+              }
+            }
+          : undefined
+      }
       onPointerDown={long.onPointerDown}
       onPointerMove={long.onPointerMove}
       onPointerUp={long.onPointerUp}
