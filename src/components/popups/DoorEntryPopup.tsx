@@ -1,5 +1,8 @@
+import { useRef } from 'react';
 import type { HaEntity, PageConfig } from '../../config/types';
+import { translate } from '../../i18n/translations';
 import { useAppStore } from '../../store';
+import { usePopupBehavior } from './usePopupBehavior';
 import { Camera } from '../cameras/Camera';
 import { CameraStream } from '../cameras/CameraStream';
 import { CameraThumbnail } from '../cameras/CameraThumbnail';
@@ -12,6 +15,8 @@ export default function DoorEntryPopup() {
   const states = useAppStore((s) => s.entities);
   const config = useAppStore((s) => s.config);
   const activePage = useAppStore((s) => s.activePage);
+  const ref = useRef<HTMLDivElement>(null);
+  usePopupBehavior(ref, closeDoorEntry, !!activeDoorEntry);
 
   if (!activeDoorEntry) return null;
   const layout = activeDoorEntry.layout;
@@ -35,12 +40,17 @@ export default function DoorEntryPopup() {
     );
 
   return (
-    <div className="door-entry-popup">
+    <div className="door-entry-popup" ref={ref}>
       <div className="door-entry-popup-container">
         <div className="door-entry-popup-title">
-          <div className="door-entry-popup-close" onClick={() => closeDoorEntry()}>
+          <button
+            type="button"
+            className="door-entry-popup-close"
+            aria-label={translate(config.locale, 'popup.close')}
+            onClick={() => closeDoorEntry()}
+          >
             <i className="mdi mdi-close" />
-          </div>
+          </button>
           {entityTitle(activeDoorEntry, getItemEntity(activeDoorEntry, states), states)}
         </div>
         <div className="door-entry-popup-container">
