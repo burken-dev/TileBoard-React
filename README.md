@@ -46,11 +46,12 @@ Quick start with the published image (from v0.1.0):
 ```sh
 docker pull ghcr.io/burken-dev/tileboard:v0.1.0
 mkdir -p ./tileboard-config
-cp config.example.js ./tileboard-config/config.js   # then edit serverUrl + authToken
 docker run -d --name tileboard -p 80:80 -v "$PWD/tileboard-config:/app/config" ghcr.io/burken-dev/tileboard:v0.1.0
+# First start seeds config.example.js into the volume; copy it, then edit serverUrl + authToken:
+cp ./tileboard-config/config.example.js ./tileboard-config/config.js
 ```
 
-Then open `http://<your-host>/`. Coming from the original TileBoard? Follow
+Then open `http://<your-host>/` (refresh if it opened before the config existed). Coming from the original TileBoard? Follow
 [docs/migration-from-original-tileboard.md](docs/migration-from-original-tileboard.md).
 
 Alternatively, build the image yourself:
@@ -68,7 +69,7 @@ Then open `http://localhost:8080`.
 
 If you previously mounted single files (at `/usr/share/nginx/html/config.js` and `/usr/share/nginx/html/styles/custom.css`), put those files into a mounted `config/` folder instead.
 
-The image seeds default files into the `config/` volume on startup (only files that don't already exist): `config.example.js`, the `manifest.webmanifest`, reference configs, and example backgrounds in `images/`. Mount your own `config/` folder to customize:
+The image seeds default files into the `config/` volume on startup (only files that don't already exist): `config.example.js`, the `manifest.webmanifest`, and example backgrounds in `images/`. Mount your own `config/` folder to customize:
 
 * `config/config.js` — your dashboard configuration. Copy from the seeded `config/config.example.js` as a starting point.
 * `config/styles/custom.css` — your custom CSS, loaded at runtime (see *Custom CSS Styles* below). Create this file in your mounted folder to enable custom styles.
