@@ -8,6 +8,7 @@ test('loads the mock dashboard', async ({ page }) => {
 
 test('toggles a switch tile on click', async ({ page }) => {
   await page.goto('/?config=test');
+  await page.locator('.item').first().waitFor({ timeout: 15_000 });
   const tile = page.locator('.item', { hasText: 'Spotlights' }).first();
   await expect(tile).toContainText('Off');
   await tile.click();
