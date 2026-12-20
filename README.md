@@ -609,6 +609,8 @@ For tablet configuration use the `'compact'` theme and reduce padding. For mobil
 * `window.openPage`, `window.showScreensaver`, `window.hideScreensaver`, `window.setDisplayMode`, `window.toggleDisplayMode` are the supported automation entry points.
 * The `date` header item format uses date-fns tokens (the documented default `'EEEE, LLLL dd'` works as-is; exotic Angular tokens may need adjustment).
 
+Step-by-step migration from an original TileBoard config: see [docs/migration-from-original-tileboard.md](docs/migration-from-original-tileboard.md). Configs are validated strictly on load — unknown keys or wrong value types show a config error naming the exact field.
+
 ## Contribution
 
 Please feel free to post an issue or pull request and we will sort it out.
