@@ -1,15 +1,18 @@
+import { translate } from '../i18n/translations';
+
 interface ConfigErrorProps {
   errors: string[];
+  locale?: string;
 }
 
-export default function ConfigError({ errors }: ConfigErrorProps) {
+export default function ConfigError({ errors, locale }: ConfigErrorProps) {
   return (
     <div className="config-error">
-      <h1>TileBoard config error</h1>
+      <h1>{translate(locale, 'config.errorTitle')}</h1>
       {errors.map((error) => (
         <p key={error}>{error}</p>
       ))}
-      <button onClick={() => window.location.reload()}>Reload</button>
+      <button onClick={() => window.location.reload()}>{translate(locale, 'config.reload')}</button>
     </div>
   );
 }

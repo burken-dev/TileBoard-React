@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/translations';
 import { useAppStore } from '../../store';
 import { entityState, getItemEntity } from '../../utils/entity';
 
@@ -6,6 +7,7 @@ export default function AlarmPopup() {
   const alarmCode = useAppStore((s) => s.alarmCode);
   const states = useAppStore((s) => s.entities);
   const closeAlarm = useAppStore((s) => s.closeAlarm);
+  const locale = useAppStore((s) => s.config.locale);
   const inputAlarmDigit = useAppStore((s) => s.inputAlarmDigit);
   const clearAlarmCode = useAppStore((s) => s.clearAlarmCode);
   const actionAlarm = useAppStore((s) => s.actionAlarm);
@@ -38,7 +40,9 @@ export default function AlarmPopup() {
                   ))}
                 </div>
               ) : (
-                <div className="alarm-popup-input-placeholder">Enter code</div>
+                <div className="alarm-popup-input-placeholder">
+                  {translate(locale, 'alarm.enterCode')}
+                </div>
               )}
             </div>
           </div>

@@ -1,6 +1,7 @@
 import { memo, useRef } from 'react';
 import type { HaEntity, TileConfig } from '../../config/types';
 import { FEATURES } from '../../config/constants';
+import { translate } from '../../i18n/translations';
 import { useAppStore, useEntities } from '../../store';
 import {
   decreaseBrightness,
@@ -17,6 +18,7 @@ import { supportsFeature } from '../../utils/entity';
 export const LightTile = memo(function LightTile({ item, entity }: { item: TileConfig; entity: HaEntity }) {
   const states = useEntities([String(item.id)]);
   const lightControls = useAppStore((s) => s.lightControls);
+  const locale = useAppStore((s) => s.config.locale);
   const closeLightControls = useAppStore((s) => s.closeLightControls);
   const controlsEnabled = [...lightControls].some((c) => c.id === item.id);
 
@@ -50,7 +52,7 @@ export const LightTile = memo(function LightTile({ item, entity }: { item: TileC
         })}
         {(item.colorpicker as boolean) ? (
           <div className="item-entity-colorpicker">
-            <span>Color:</span>
+            <span>{translate(locale, 'light.color')}</span>
             <RgbColorPicker color={color} onChange={onColorChange} />
           </div>
         ) : null}

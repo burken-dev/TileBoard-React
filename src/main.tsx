@@ -4,17 +4,26 @@ import App from './App';
 import ConfigError from './components/ConfigError';
 import ConfigNotFound from './components/ConfigNotFound';
 import { configName, loadConfig, loadConfigScript, loadScript } from './config/load';
+import { translate } from './i18n/translations';
 import { createAppStore, getAppStore } from './store';
 import '@mdi/font/css/materialdesignicons.css';
 import '../styles/main.less';
 import '../styles/themes.less';
 import '../styles/weather-icons.css';
 
+function uiLocale(): string | undefined {
+  try {
+    return getAppStore().config.locale;
+  } catch {
+    return undefined;
+  }
+}
+
 window.onerror = (error, file, line, col) => {
   try {
     getAppStore().addNotification({
       type: 'error',
-      title: 'JS error',
+      title: translate(uiLocale(), 'js.error'),
       message: [String(error), `File: ${file}`, `Line: ${line}:${col}`].join('<br>'),
       lifetime: 12,
       id: String(error),
@@ -53,7 +62,7 @@ async function start() {
       } catch {
         getAppStore().addNotification({
           type: 'error',
-          title: 'Failed to load script',
+          title: translate(uiLocale(), 'js.failedScript'),
           message: url,
           lifetime: 12,
         });

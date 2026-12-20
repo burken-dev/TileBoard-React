@@ -1,4 +1,5 @@
 import type { ScreensaverButtonConfig, ScreensaverConfig } from '../config/types';
+import { translate } from '../i18n/translations';
 
 function buttonIcon(button: ScreensaverButtonConfig, paused: boolean): string {
   if (button.type === 'play_pause') return paused ? 'mdi-play' : 'mdi-pause';
@@ -8,11 +9,16 @@ function buttonIcon(button: ScreensaverButtonConfig, paused: boolean): string {
   return 'mdi-circle';
 }
 
-function buttonLabel(button: ScreensaverButtonConfig, paused: boolean): string {
-  if (button.type === 'previous') return 'Previous slide';
-  if (button.type === 'play_pause') return paused ? 'Play slideshow' : 'Pause slideshow';
-  if (button.type === 'next') return 'Next slide';
-  return button.icon ?? 'Custom action';
+function buttonLabel(
+  button: ScreensaverButtonConfig,
+  paused: boolean,
+  locale?: string,
+): string {
+  if (button.type === 'previous') return translate(locale, 'screensaver.previous');
+  if (button.type === 'play_pause')
+    return translate(locale, paused ? 'screensaver.play' : 'screensaver.pause');
+  if (button.type === 'next') return translate(locale, 'screensaver.next');
+  return button.icon ?? translate(locale, 'screensaver.custom');
 }
 
 export default function ScreensaverControls({
@@ -20,11 +26,13 @@ export default function ScreensaverControls({
   position,
   paused,
   onAction,
+  locale,
 }: {
   buttons: ScreensaverButtonConfig[];
   position: NonNullable<ScreensaverConfig['buttonsPosition']>;
   paused: boolean;
   onAction: (button: ScreensaverButtonConfig) => void;
+  locale?: string;
 }) {
   const visible = buttons.filter((b) => b.enabled !== false);
   if (!visible.length) return null;
@@ -34,7 +42,7 @@ export default function ScreensaverControls({
       onClick={(e) => e.stopPropagation()}
     >
       {visible.map((button, i) => {
-        const label = buttonLabel(button, paused);
+        const label = buttonLabel(button, paused, locale);
         return (
           <button
             key={i}

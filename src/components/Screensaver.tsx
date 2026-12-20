@@ -20,6 +20,7 @@ function slideBg(bg: string, cacheBust?: number): string {
 
 export default function Screensaver() {
   const rawConf = useAppStore((s) => s.config.screensaver);
+  const locale = useAppStore((s) => s.config.locale);
   const states = useAppStore((s) => s.entities);
   const shown = useAppStore((s) => s.screensaverShown);
   const setScreensaverShown = useAppStore((s) => s.setScreensaverShown);
@@ -235,6 +236,7 @@ export default function Screensaver() {
           position={conf.buttonsPosition ?? 'bottom-center'}
           paused={paused}
           onAction={handleControl}
+          locale={locale}
         />
       ) : null}
     </div>

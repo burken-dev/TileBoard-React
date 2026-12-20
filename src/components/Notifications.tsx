@@ -1,3 +1,4 @@
+import { translate } from '../i18n/translations';
 import { useAppStore } from '../store';
 import { parseHtmlToReact } from '../utils/htmlParser';
 
@@ -42,7 +43,7 @@ export default function Notifications() {
       ))}
       {notifications.length > 1 ? (
         <div className="noties-button" onClick={() => clearNotifications()}>
-          Clear all
+          {translate(config.locale, 'notifications.clearAll')}
         </div>
       ) : null}
     </div>
