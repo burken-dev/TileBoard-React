@@ -36,10 +36,12 @@ test('shows screensaver controls', async ({ page }) => {
 test('still loads offline after reload', async ({ page, context }) => {
   await page.goto('/?config=test');
   await expect(page.locator('.item').first()).toBeVisible();
-  // The service worker caches the HTML shell; whether the JS bundle is
-  // available offline varies, so an offline reload may stop at the
-  // loading shell. Assert that shell instead of the full dashboard.
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  // Reload once online so the active SW intercepts and caches assets + config.
+  await page.reload();
+  await expect(page.locator('.item').first()).toBeVisible();
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByText('Loading TileBoard...')).toBeVisible();
+  await expect(page.locator('.item').first()).toBeVisible();
+  await expect(page.getByText('Spotlights', { exact: true }).first()).toBeVisible();
 });
