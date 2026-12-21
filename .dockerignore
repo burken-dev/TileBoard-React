@@ -5,7 +5,6 @@ dist
 .opencode
 docs
 *.tsbuildinfo
-public/config/reference_config.js
-public/config/reference_config_react.js
-public/config/garage.js
-public/config/stugan.js
+public/config/*.js
+!public/config/config.example.js
+!public/config/test.js
