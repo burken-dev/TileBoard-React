@@ -78,7 +78,9 @@ Never rewrite or move a published tag; ship a patch release instead.
 
 ## Maintainer note
 
-This project currently has a single active maintainer and is looking
-for co-maintainers/reviewers. If you can review PRs or cut releases,
-say so in an issue — the process above is deliberately small so a
-second pair of hands can slot in.
+This project is maintained primarily for the author's own wall tablets and
+kiosks, and shared as open source for technical users with similar needs.
+Bug reports and pull requests aligned with the kiosk scope are welcome on a
+best-effort basis, without guarantees of new feature expansion. If you can
+regularly review PRs or help maintain releases, feel free to say so in an
+issue.

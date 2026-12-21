@@ -6,9 +6,9 @@ This repository is a React + TypeScript rewrite of the original AngularJS TileBo
 
 ## Who TileBoard is for
 
-TileBoard-React is a **wall tablet / kiosk dashboard for technical users**: people comfortable writing a JavaScript config file who want exact control over layout, multiple dashboards, camera streams, a screensaver with slides, and an offline-capable shell that runs unattended on a tablet.
+TileBoard-React is built **primarily for the author's own wall-mounted tablets and kiosks**, and shared openly as a **wall tablet / kiosk dashboard for technical users**: people comfortable writing a JavaScript config file who want exact control over layout, multiple dashboards, camera streams, a screensaver with slides, and an offline-capable shell that runs unattended on a tablet.
 
-**Non-goals** (deliberate, see the competitive analysis in `docs/analysis/`):
+**Non-goals** (deliberate):
 
 * No GUI editor. If you want click-to-build dashboards, use Home Assistant's built-in Lovelace dashboards instead.
 * No Lovelace custom card or panel — TileBoard is a standalone app.
@@ -29,11 +29,7 @@ New tile types or features need a demonstrated kiosk need (open an issue describ
 
 ## How to use
 
-* Make sure that you have Home Assistant 0.77 or greater installed as only new authentication system is supported from now on
-* Clone/download this repository
-* Install dependencies and build: `npm install`, `npm run build`
-* Create a directory called `tileboard` inside `www` directory in HA's config path and copy the contents of `dist/` there
-* TileBoard will be available at `http://HASS_IP:8123/local/tileboard/` and will prompt you for your login credentials after restarting Home Assistant
+Docker (below) is the recommended way to run TileBoard. If you prefer static hosting, build the app (`npm install && npm run build`) or unpack a release zip and serve `dist/` from the web root (`/`) of any static HTTP server (nginx, Caddy, etc.); the app expects to be served at `/` because `/config/`, `/sw.js`, and `/assets/` are root-relative.
 
 For development against a local Home Assistant instance run `npm run dev` and open the printed URL.
 
@@ -639,7 +635,7 @@ For tablet configuration use the `'compact'` theme and reduce padding. On narrow
 * `window.openPage`, `window.showScreensaver`, `window.hideScreensaver`, `window.setDisplayMode`, `window.toggleDisplayMode` are the supported automation entry points.
 * The `date` header item format uses date-fns tokens (the documented default `'EEEE, LLLL dd'` works as-is; exotic Angular tokens may need adjustment).
 
-Step-by-step migration from an original TileBoard config: see [docs/migration-from-original-tileboard.md](docs/migration-from-original-tileboard.md). Configs are validated strictly on load — unknown keys or wrong value types show a config error naming the exact field.
+Step-by-step migration from an original TileBoard config: see [docs/migration-from-original-tileboard.md](docs/migration-from-original-tileboard.md). Configs are validated on load: wrong value types or missing required fields stop loading and show the exact field path, while unrecognized keys (such as leftover legacy keys) log console warnings and show a dismissible warning notification without crashing the dashboard.
 
 ## Contribution
 

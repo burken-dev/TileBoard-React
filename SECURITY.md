@@ -20,10 +20,11 @@ Its trust boundary is deliberate and narrow:
 - **`scripts` loads arbitrary external JavaScript** before the app
   renders. Only list URLs you fully trust; a compromised CDN script gets
   the same privileges as `config.js`.
-- **HTML in notifications and `custom_html` header items** is parsed
-  through `parseHtmlToReact` (`src/utils/htmlParser.ts`), which strips
-  dangerous tags (`script`, `iframe`, …), `on*` attributes, and
-  `javascript:`/`vbscript:`/`data:` URLs. It replaced
+- **HTML in notifications and `custom_html` header items** is sanitized
+  with **DOMPurify** (allowlist profile for HTML/SVG, forbidding `style`,
+  `form`, and form controls) before conversion to React VDOM via
+  `parseHtmlToReact` (`src/utils/htmlParser.ts`), which also drops
+  `on*` handlers and `data:image/svg*` image URIs. It replaced
   `dangerouslySetInnerHTML`, but treat entity data as untrusted input
   anyway: an attacker who can set entity states or notification text in
   Home Assistant controls what is rendered.
@@ -49,13 +50,15 @@ reverse proxy in front of it, regardless of token choice.
 
 The bundled nginx config sends `X-Content-Type-Options: nosniff`,
 `Referrer-Policy: no-referrer`, and `Permissions-Policy` denying camera,
-microphone, and geolocation. Content Security Policy is currently
-**report-only**: the policy is tuned for a server URL, maps, camera
-streams, HLS, and iframes that are all user-configured, so an enforcing
-policy needs an observation period against real configs before it can
-be turned on. Watch for `Content-Security-Policy-Report-Only` violations
-in the browser console after upgrades; external URLs in `scripts` will
-report until enforcing is decided.
+microphone, and geolocation. Content Security Policy is currently **report-only**: `index.html` loads
+the offline shell from `'self'` (`public/offline-shell.js`) with no
+inline scripts, so the app itself generates no `script-src 'self'`
+violations; only external URLs in a user's `scripts` config report
+until an observation period against real configs is completed and
+enforcing can be decided. The policy allows user-configured HA server
+URLs, maps, camera streams, HLS, and iframes. Watch for
+`Content-Security-Policy-Report-Only` violations in the browser console
+after upgrades.
 
 ## Dependencies
 
