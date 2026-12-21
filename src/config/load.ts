@@ -40,5 +40,5 @@ export function loadConfig(): ConfigResult {
   if (!result.ok) {
     return result;
   }
-  return { ok: true, config: applyDefaults(result.config) };
+  return { ok: true, config: applyDefaults(result.config), warnings: result.warnings };
 }

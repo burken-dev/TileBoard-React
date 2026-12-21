@@ -11,6 +11,10 @@ import '../styles/main.less';
 import '../styles/themes.less';
 import '../styles/weather-icons.css';
 
+function escapeHtml(value: string): string {
+  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
 function uiLocale(): string | undefined {
   try {
     return getAppStore().config.locale;
@@ -31,10 +35,10 @@ window.onerror = (error, file, line, col) => {
   } catch {
     // store not ready yet
   }
-  window.dispatchEvent(new CustomEvent('tb-offline', { detail: 'Error — Reload' }));
+  window.dispatchEvent(new CustomEvent('tb-offline', { detail: translate(uiLocale(), 'js.errorReload') }));
 };
 window.onunhandledrejection = () => {
-  window.dispatchEvent(new CustomEvent('tb-offline', { detail: 'Error — Reload' }));
+  window.dispatchEvent(new CustomEvent('tb-offline', { detail: translate(uiLocale(), 'js.errorReload') }));
 };
 
 async function start() {
@@ -54,6 +58,20 @@ async function start() {
   const result = loadConfig();
   if (result.ok) {
     createAppStore(result.config);
+    if (result.warnings.length > 0) {
+      for (const warning of result.warnings) {
+        console.warn('[TileBoard config]', warning);
+      }
+      if (!result.config.ignoreErrors) {
+        getAppStore().addNotification({
+          type: 'warning',
+          title: translate(result.config.locale, 'config.warningTitle'),
+          message: result.warnings.map(escapeHtml).join('<br>'),
+          lifetime: 15,
+          id: 'config-warnings',
+        });
+      }
+    }
     window.dispatchEvent(new CustomEvent('tb-server-url', { detail: result.config.serverUrl }));
     window.dispatchEvent(new CustomEvent('tb-ready'));
     for (const url of result.config.scripts ?? []) {

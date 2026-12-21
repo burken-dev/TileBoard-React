@@ -272,16 +272,17 @@ describe('validateConfig', () => {
     expect(result.ok).toBe(true);
   });
 
-  it('rejects unknown top-level key', () => {
+  it('warns on unknown top-level key while preserving it', () => {
     const config = { ...minimalValidConfig, serverURLl: 'http://x' };
     const result = validateConfig(config);
-    expect(result.ok).toBe(false);
-    if (!result.ok) {
-      expect(result.errors.some((e) => e.includes('serverURLl'))).toBe(true);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.warnings.some((w) => w.includes('serverURLl'))).toBe(true);
+      expect((result.config as unknown as Record<string, unknown>).serverURLl).toBe('http://x');
     }
   });
 
-  it('rejects unknown tile key with full path', () => {
+  it('warns on unknown tile key with full path', () => {
     const config = {
       ...minimalValidConfig,
       pages: [
@@ -297,13 +298,117 @@ describe('validateConfig', () => {
       ],
     };
     const result = validateConfig(config);
-    expect(result.ok).toBe(false);
-    if (!result.ok) {
+    expect(result.ok).toBe(true);
+    if (result.ok) {
       expect(
-        result.errors.some(
-          (e) => e.includes('pages[0].groups[0].items[0]') && e.includes('widht'),
+        result.warnings.some(
+          (w) => w.includes('pages[0].groups[0].items[0].widht'),
         ),
       ).toBe(true);
+    }
+  });
+
+  it('accepts function values for page layout fields', () => {
+    const config = {
+      ...minimalValidConfig,
+      pages: [
+        {
+          tileSize: () => 120,
+          tileMargin: () => 8,
+          groupMarginCss: () => '10px',
+          groups: minimalValidConfig.pages[0].groups,
+        },
+      ],
+    };
+    const result = validateConfig(config);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.warnings).toEqual([]);
+    }
+  });
+
+  it('requires id on layout.camera while allowing omitted position', () => {
+    const missingId = {
+      ...minimalValidConfig,
+      pages: [
+        {
+          groups: [
+            {
+              items: [
+                {
+                  type: 'door_entry' as const,
+                  id: {},
+                  position: [0, 0],
+                  layout: {
+                    camera: { type: 'camera' as const },
+                    tiles: [],
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    const bad = validateConfig(missingId);
+    expect(bad.ok).toBe(false);
+    if (!bad.ok) {
+      expect(bad.errors.some((e) => e.includes('layout.camera.id'))).toBe(true);
+    }
+
+    const withId = {
+      ...minimalValidConfig,
+      pages: [
+        {
+          groups: [
+            {
+              items: [
+                {
+                  type: 'door_entry' as const,
+                  id: {},
+                  position: [0, 0],
+                  layout: {
+                    camera: { type: 'camera' as const, id: 'camera.front' },
+                    tiles: [],
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    const ok = validateConfig(withId);
+    expect(ok.ok).toBe(true);
+    if (ok.ok) {
+      expect(ok.warnings).toEqual([]);
+    }
+  });
+
+  it('warns on legacy useHvacMode key on climate tiles without rejecting config', () => {
+    const config = {
+      ...minimalValidConfig,
+      pages: [
+        {
+          groups: [
+            {
+              items: [
+                {
+                  type: 'climate' as const,
+                  id: 'climate.living_room',
+                  position: [0, 0],
+                  useHvacMode: true,
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    const result = validateConfig(config);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.warnings.some((w) => w.includes('useHvacMode'))).toBe(true);
     }
   });
 
@@ -348,7 +453,7 @@ describe('validateConfig', () => {
     expect(result.ok).toBe(true);
   });
 
-  it('accepts shipped example and test configs', () => {
+  it('accepts shipped example and test configs with zero warnings', () => {
     const here = dirname(fileURLToPath(import.meta.url));
     const windowStub = { location: { origin: 'http://localhost:5173', hostname: 'localhost' } };
     for (const name of ['test.js', 'config.example.js']) {
@@ -359,6 +464,7 @@ describe('validateConfig', () => {
       );
       const result = validateConfig(raw);
       expect(result.ok, name).toBe(true);
+      if (result.ok) expect(result.warnings, name).toEqual([]);
       if (!result.ok) expect(result.errors, name).toEqual([]);
     }
   });
