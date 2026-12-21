@@ -13,11 +13,10 @@ tsconfig.tsbuildinfo
 
 .worktrees
 
-# local reference config
-/public/config/reference_config.js
-/public/config/reference_config_react.js
-/public/config/garage.js
-/public/config/stugan.js
+# local configs (allowlist only shipped example/mock configs)
+/public/config/*.js
+!/public/config/config.example.js
+!/public/config/test.js
 
 # compiled CSS (generated from .less by Vite)
 /styles/main.css
