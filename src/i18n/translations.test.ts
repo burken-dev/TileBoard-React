@@ -32,5 +32,7 @@ describe('translate', () => {
     expect(translate('sv-se', 'config.notFoundBody', { name: 'garage' })).toContain('garage.js');
     expect(translate('en', 'config.notFoundBody', { name: 'garage' })).toContain('`garage.js`');
     expect(translate('en', 'page.label', { n: '2' })).toBe('Page 2');
+    expect(translate('sv-se', 'alarm.disarm')).toBe('Avlarma');
+    expect(translate('sv-se', 'config.warningTitle')).toBe('Konfigurationsvarning');
   });
 });

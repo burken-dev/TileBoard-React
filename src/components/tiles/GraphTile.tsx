@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import type { HaEntity, TileConfig } from '../../config/types';
+import { translate } from '../../i18n/translations';
 import Graph from '../charts/Graph';
 import { useGraphData } from '../charts/useGraphData';
 import { deepMerge, resolveGraphStyle } from '../../utils/graph';
@@ -14,6 +15,7 @@ export const GraphTile = memo(function GraphTile({
   entity: HaEntity;
 }) {
   const states = useAppStore((s) => s.entities);
+  const locale = useAppStore((s) => s.config.locale);
   const { model, options, isLoading, error } = useGraphData(item, entity, 'graph');
 
   const styleValue = item.graph?.style
@@ -24,7 +26,7 @@ export const GraphTile = memo(function GraphTile({
   if (isLoading || error || !model) {
     return (
       <div className="item-graph" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(255,255,255,0.5)', fontSize: '14px', backgroundColor: style.bg }}>
-        {isLoading ? 'Loading...' : error || 'No history data'}
+        {isLoading ? translate(locale, 'graph.loadingShort') : error || translate(locale, 'graph.noData')}
       </div>
     );
   }

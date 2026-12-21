@@ -33,6 +33,8 @@ function GraphPopupContent({ item }: { item: TileConfig }) {
   return (
     <div
       ref={ref}
+      role="dialog"
+      aria-modal="true"
       className={
         'history-popup' +
         (classes ? ' ' + (Array.isArray(classes) ? classes.join(' ') : String(classes)) : '')

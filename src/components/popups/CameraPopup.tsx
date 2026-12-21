@@ -15,16 +15,15 @@ export default function CameraPopup() {
   const openCamera = useAppStore((s) => s.openCamera);
   const entities = useAppStore((s) => s.entities);
   const config = useAppStore((s) => s.config);
+  const entity = activeCamera ? getFullscreenEntity(activeCamera, entities) : null;
   const ref = useRef<HTMLDivElement>(null);
-  usePopupBehavior(ref, closeCamera, !!activeCamera);
+  usePopupBehavior(ref, closeCamera, Boolean(activeCamera && entity && activeCamera.fullscreen));
 
-  if (!activeCamera) return null;
-  const entity = getFullscreenEntity(activeCamera, entities);
-  if (!entity || !activeCamera.fullscreen) return null;
+  if (!activeCamera || !entity || !activeCamera.fullscreen) return null;
   const fullscreen = resolveTile(activeCamera.fullscreen, entity, entities);
 
   return (
-    <div className="camera-popup" ref={ref}>
+    <div className="camera-popup" ref={ref} role="dialog" aria-modal="true">
       <div className="camera-popup-container">
         <div className="camera-popup-title">
           <button
