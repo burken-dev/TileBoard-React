@@ -12,12 +12,11 @@ export default function IframePopup() {
   const closeIframe = useAppStore((s) => s.closeIframe);
   const states = useAppStore((s) => s.entities);
   const locale = useAppStore((s) => s.config.locale);
+  const entity = activeIframe ? getItemEntity(activeIframe, states) : null;
   const ref = useRef<HTMLDivElement>(null);
-  usePopupBehavior(ref, closeIframe, !!activeIframe);
+  usePopupBehavior(ref, closeIframe, Boolean(activeIframe && entity));
 
-  if (!activeIframe) return null;
-  const entity = getItemEntity(activeIframe, states);
-  if (!entity) return null;
+  if (!activeIframe || !entity) return null;
 
   const classes = getItemFieldValue('iframeClasses', states, activeIframe, entity);
   const styles = (getItemFieldValue(
@@ -34,6 +33,8 @@ export default function IframePopup() {
   return (
     <div
       ref={ref}
+      role="dialog"
+      aria-modal="true"
       className={
         'iframe-popup' +
         (classes ? ' ' + (Array.isArray(classes) ? classes.join(' ') : String(classes)) : '')

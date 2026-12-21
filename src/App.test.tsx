@@ -1,5 +1,5 @@
-import { render } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { createAppStore } from './store';
 import type { TileBoardConfig } from './config/types';
@@ -16,6 +16,11 @@ describe('App autoReloadInterval', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     createAppStore(config);
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
   });
 
   it('reloads the page after the configured interval', () => {

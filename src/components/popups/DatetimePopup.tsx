@@ -19,19 +19,18 @@ export default function DatetimePopup() {
   const clearDatetimeChar = useAppStore((s) => s.clearDatetimeChar);
   const sendDatetime = useAppStore((s) => s.sendDatetime);
   const locale = useAppStore((s) => s.config.locale);
+  const entity = activeDatetime ? getItemEntity(activeDatetime, states) : null;
   const ref = useRef<HTMLDivElement>(null);
-  usePopupBehavior(ref, closeDatetime, !!activeDatetime);
+  usePopupBehavior(ref, closeDatetime, Boolean(activeDatetime && entity));
 
-  if (!activeDatetime) return null;
-  const entity = getItemEntity(activeDatetime, states);
-  if (!entity) return null;
+  if (!activeDatetime || !entity) return null;
 
   const placeholder = datetimePlaceholder(entity);
   const { filled, remaining } = interleaveDigits(placeholder, datetimeInput);
   const valid = datetimeValid(placeholder, datetimeInput);
 
   return (
-    <div className="datetime-popup" ref={ref}>
+    <div className="datetime-popup" ref={ref} role="dialog" aria-modal="true">
       <div className="datetime-popup-overlay" onClick={() => closeDatetime()} />
       <div className="datetime-popup-container">
         <button

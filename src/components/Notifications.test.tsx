@@ -1,5 +1,5 @@
-import { act, fireEvent, render } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Notifications from './Notifications';
 import { createAppStore, getAppStore } from '../store';
 import type { TileBoardConfig } from '../config/types';
@@ -10,6 +10,11 @@ describe('Notifications', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     createAppStore(config);
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
   });
 
   it('renders notification with type class and HTML message', () => {

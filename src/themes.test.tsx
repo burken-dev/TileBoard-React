@@ -1,5 +1,5 @@
-import { act, render } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { act, cleanup, render } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { createAppStore } from './store';
 import type { TileBoardConfig } from './config/types';
@@ -24,6 +24,10 @@ const themes = [
 ];
 
 describe('themes', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
   it('applies every legacy theme class to the body', async () => {
     const config: TileBoardConfig = {
       serverUrl: 'http://h',
