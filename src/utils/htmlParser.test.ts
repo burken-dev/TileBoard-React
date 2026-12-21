@@ -97,6 +97,32 @@ describe('parseHtmlToReact', () => {
     );
   });
 
+  it('strips control-char obfuscated URLs, style, svg animations, mathml, forms, and svg data URIs', () => {
+    const html = [
+      '<a id="tab-js" href="java&#x09;script:alert(1)">tab</a>',
+      '<style>body{display:none}</style><p id="kept">ok</p>',
+      '<svg><animate attributeName="href" values="javascript:alert(1)"/></svg>',
+      '<math><mtext>x</mtext></math>',
+      '<form action="https://evil.example"><input name="x"></form>',
+      '<img id="svg-img" src="data:image/svg+xml,%3Csvg%3E" alt="x"/>',
+      '<img id="png-img" src="data:image/png;base64,AAAA" alt="y"/>',
+    ].join('');
+    const reactNode = parseHtmlToReact(html);
+    const { container } = render(React.createElement('div', null, reactNode));
+
+    expect(container.querySelector('#tab-js')?.getAttribute('href')).toBeNull();
+    expect(container.querySelector('style')).toBeNull();
+    expect(container.querySelector('#kept')?.textContent).toBe('ok');
+    expect(container.querySelector('animate')).toBeNull();
+    expect(container.querySelector('math')).toBeNull();
+    expect(container.querySelector('form')).toBeNull();
+    expect(container.querySelector('input')).toBeNull();
+    expect(container.querySelector('#svg-img')?.getAttribute('src')).toBeNull();
+    expect(container.querySelector('#png-img')?.getAttribute('src')).toBe(
+      'data:image/png;base64,AAAA',
+    );
+  });
+
   it('handles multiple root nodes using a Fragment', () => {
     const html = '<p>Paragraph 1</p><p>Paragraph 2</p>';
     const reactNode = parseHtmlToReact(html);

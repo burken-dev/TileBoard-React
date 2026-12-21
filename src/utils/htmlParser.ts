@@ -1,22 +1,7 @@
+import DOMPurify from 'dompurify';
 import React from 'react';
 
-const DANGEROUS_TAGS = new Set([
-  'SCRIPT',
-  'IFRAME',
-  'OBJECT',
-  'EMBED',
-  'LINK',
-  'META',
-  'BASE',
-  'APPLET',
-  'FRAME',
-  'FRAMESET',
-]);
-
-const DANGEROUS_PROTOCOLS = /^(?:javascript:|vbscript:|data:(?!image\/))/i;
-const DATA_IMAGE = /^data:image\//i;
-// xlink:href can carry javascript: URLs in SVG anchors and must be filtered too.
-const URL_ATTRS = new Set(['href', 'src', 'action', 'formaction', 'xlink:href']);
+const DATA_IMAGE_SVG = /^\s*data:image\/svg/i;
 
 const htmlCache = new Map<string, React.ReactNode>();
 const MAX_CACHE_SIZE = 200;
@@ -48,12 +33,6 @@ function domNodeToReact(node: Node, key: number | string): React.ReactNode {
   }
 
   const el = node as HTMLElement;
-  const tagName = el.tagName.toUpperCase();
-
-  if (DANGEROUS_TAGS.has(tagName)) {
-    return null;
-  }
-
   const props: Record<string, unknown> = { key };
 
   for (let i = 0; i < el.attributes.length; i++) {
@@ -65,13 +44,8 @@ function domNodeToReact(node: Node, key: number | string): React.ReactNode {
       continue;
     }
 
-    if (URL_ATTRS.has(name)) {
-      const url = value.trim();
-      // data: URLs are only tolerable as images rendered via <img src>, never
-      // as link/navigation targets.
-      if (DANGEROUS_PROTOCOLS.test(url) || (DATA_IMAGE.test(url) && name !== 'src')) {
-        continue;
-      }
+    if (name === 'src' && DATA_IMAGE_SVG.test(value)) {
+      continue;
     }
 
     if (name === 'class') {
@@ -107,17 +81,20 @@ export function parseHtmlToReact(html: string): React.ReactNode {
   }
 
   try {
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(`<body>${html}</body>`, 'text/html');
-    const body = doc.body;
+    const fragment = DOMPurify.sanitize(html, {
+      RETURN_DOM_FRAGMENT: true,
+      USE_PROFILES: { html: true, svg: true },
+      FORBID_TAGS: ['style', 'form', 'input', 'textarea', 'select', 'option'],
+    });
+    if (!fragment) return null;
 
     let result: React.ReactNode;
-    if (body.childNodes.length === 1) {
-      result = domNodeToReact(body.childNodes[0], 0);
+    if (fragment.childNodes.length === 1) {
+      result = domNodeToReact(fragment.childNodes[0], 0);
     } else {
       const nodes: React.ReactNode[] = [];
-      for (let i = 0; i < body.childNodes.length; i++) {
-        const child = domNodeToReact(body.childNodes[i], i);
+      for (let i = 0; i < fragment.childNodes.length; i++) {
+        const child = domNodeToReact(fragment.childNodes[i], i);
         if (child !== null) nodes.push(child);
       }
       result = React.createElement(React.Fragment, null, ...nodes);
