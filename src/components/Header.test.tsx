@@ -1,5 +1,5 @@
-import { act, render } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, render } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Header from './Header';
 import { createAppStore } from '../store';
 import type { TileBoardConfig } from '../config/types';
@@ -15,6 +15,11 @@ describe('Header', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2024-01-01T14:05:00'));
     createAppStore(config);
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
   });
 
   it('renders datetime clock with AM/PM postfix', () => {
@@ -53,5 +58,17 @@ describe('Header', () => {
     );
     expect(container.querySelectorAll('.header-item')).toHaveLength(1);
     expect(container.innerHTML).not.toContain('hidden');
+  });
+
+  it('strips script elements from custom_html', () => {
+    const { container } = render(
+      <Header
+        header={{
+          right: [{ type: 'custom_html', html: '<b>Hi</b><script>alert(1)</script>' }],
+        }}
+      />,
+    );
+    expect(container.querySelector('script')).toBeNull();
+    expect(container.querySelector('.header-item.-custom_html')?.innerHTML).toContain('<b>Hi</b>');
   });
 });

@@ -5,3 +5,6 @@ dist
 .opencode
 docs
 *.tsbuildinfo
+public/config/*.js
+!public/config/config.example.js
+!public/config/test.js

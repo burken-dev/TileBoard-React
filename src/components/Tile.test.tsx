@@ -153,6 +153,65 @@ describe('Tile', () => {
     expect(root.style.color).toBe('rgb(1, 2, 3)');
   });
 
+  it('is a focusable button when clickable', () => {
+    setup();
+    const item: TileConfig = {
+      type: 'switch',
+      id: 'switch.test',
+      position: [0, 0],
+      action: () => {},
+    };
+    const { container } = render(<Tile item={item} page={{ groups: [] }} />);
+    const root = container.querySelector('.item')!;
+    expect(root.getAttribute('role')).toBe('button');
+    expect(root.getAttribute('tabindex')).toBe('0');
+  });
+
+  it('activates on Enter and Space like a click', () => {
+    setup();
+    const action = vi.fn();
+    const item: TileConfig = {
+      type: 'switch',
+      id: 'switch.test',
+      position: [0, 0],
+      action,
+    };
+    const { container } = render(<Tile item={item} page={{ groups: [] }} />);
+    const root = container.querySelector('.item')!;
+    fireEvent.keyDown(root, { key: 'Enter' });
+    expect(action).toHaveBeenCalledTimes(1);
+    fireEvent.keyDown(root, { key: ' ' });
+    expect(action).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not activate when a nested control handles the key', () => {
+    setup();
+    const action = vi.fn();
+    const item: TileConfig = {
+      type: 'switch',
+      id: 'switch.test',
+      position: [0, 0],
+      action,
+    };
+    const { container } = render(<Tile item={item} page={{ groups: [] }} />);
+    const inner = container.querySelector('.item-title')!;
+    fireEvent.keyDown(inner, { key: 'Enter' });
+    expect(action).not.toHaveBeenCalled();
+  });
+
+  it('is not focusable for passive tiles', () => {
+    setup();
+    getAppStore().setEntities([
+      entity,
+      { entity_id: 'sensor.test', state: '21', attributes: {} },
+    ]);
+    const item: TileConfig = { type: 'sensor', id: 'sensor.test', position: [0, 0] };
+    const { container } = render(<Tile item={item} page={{ groups: [] }} />);
+    const root = container.querySelector('.item')!;
+    expect(root.getAttribute('role')).toBeNull();
+    expect(root.getAttribute('tabindex')).toBeNull();
+  });
+
   it('normalizes kebab-case customStyles keys to camelCase', () => {
     setup();
     const item: TileConfig = {

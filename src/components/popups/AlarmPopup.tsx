@@ -1,4 +1,7 @@
+import { useRef } from 'react';
+import { translate } from '../../i18n/translations';
 import { useAppStore } from '../../store';
+import { usePopupBehavior } from './usePopupBehavior';
 import { entityState, getItemEntity } from '../../utils/entity';
 
 export default function AlarmPopup() {
@@ -6,23 +9,30 @@ export default function AlarmPopup() {
   const alarmCode = useAppStore((s) => s.alarmCode);
   const states = useAppStore((s) => s.entities);
   const closeAlarm = useAppStore((s) => s.closeAlarm);
+  const locale = useAppStore((s) => s.config.locale);
   const inputAlarmDigit = useAppStore((s) => s.inputAlarmDigit);
   const clearAlarmCode = useAppStore((s) => s.clearAlarmCode);
   const actionAlarm = useAppStore((s) => s.actionAlarm);
+  const entity = activeAlarm ? getItemEntity(activeAlarm, states) : null;
+  const ref = useRef<HTMLDivElement>(null);
+  usePopupBehavior(ref, closeAlarm, Boolean(activeAlarm && entity));
 
-  if (!activeAlarm) return null;
-  const entity = getItemEntity(activeAlarm, states);
-  if (!entity) return null;
+  if (!activeAlarm || !entity) return null;
   const hasCode = !!entity.attributes.code_format;
   const armed = entity.state !== 'disarmed';
 
   return (
-    <div className="alarm-popup">
+    <div className="alarm-popup" ref={ref} role="dialog" aria-modal="true">
       <div className="alarm-popup-overlay" onClick={() => closeAlarm()} />
       <div className={'alarm-popup-container' + (hasCode ? '' : ' -no-code')}>
-        <div className="alarm-popup-close" onClick={() => closeAlarm()}>
+        <button
+          type="button"
+          className="alarm-popup-close"
+          aria-label={translate(locale, 'popup.close')}
+          onClick={() => closeAlarm()}
+        >
           <i className="mdi mdi-close" />
-        </div>
+        </button>
 
         <div className="alarm-popup-state">
           <span>{entityState(activeAlarm, entity, states)}</span>
@@ -38,7 +48,9 @@ export default function AlarmPopup() {
                   ))}
                 </div>
               ) : (
-                <div className="alarm-popup-input-placeholder">Enter code</div>
+                <div className="alarm-popup-input-placeholder">
+                  {translate(locale, 'alarm.enterCode')}
+                </div>
               )}
             </div>
           </div>
@@ -78,19 +90,19 @@ export default function AlarmPopup() {
                   className="alarm-popup-button -icon -home"
                   onClick={() => actionAlarm('alarm_arm_home')}
                 >
-                  <div className="mdi mdi-bell-plus" /> Arm home
+                  <div className="mdi mdi-bell-plus" /> {translate(locale, 'alarm.armHome')}
                 </div>
                 <div
                   className="alarm-popup-button -icon -away"
                   onClick={() => actionAlarm('alarm_arm_away')}
                 >
-                  <div className="mdi mdi-bell" /> Arm away
+                  <div className="mdi mdi-bell" /> {translate(locale, 'alarm.armAway')}
                 </div>
                 <div
                   className="alarm-popup-button -icon -night"
                   onClick={() => actionAlarm('alarm_arm_night')}
                 >
-                  <div className="mdi mdi-sleep" /> Arm night
+                  <div className="mdi mdi-sleep" /> {translate(locale, 'alarm.armNight')}
                 </div>
               </>
             )}
@@ -99,7 +111,7 @@ export default function AlarmPopup() {
                 className="alarm-popup-button -icon -disarm"
                 onClick={() => actionAlarm('alarm_disarm')}
               >
-                <div className="mdi mdi-bell-off" /> Disarm
+                <div className="mdi mdi-bell-off" /> {translate(locale, 'alarm.disarm')}
               </div>
             )}
           </div>

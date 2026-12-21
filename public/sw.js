@@ -1,8 +1,10 @@
-// ponytail: tiny offline shell — cache index + assets, network-first for navigation
-const CACHE = 'tb-shell-v1';
+// ponytail: tiny offline shell — cache index + assets + config, network-first for navigation/config
+const CACHE = 'tb-shell-v2';
 self.addEventListener('install', (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/index.html']).catch(() => {})));
+  e.waitUntil(
+    caches.open(CACHE).then((c) => c.addAll(['/', '/index.html', '/offline-shell.js']).catch(() => {})),
+  );
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(
@@ -16,9 +18,19 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return;
 
-  // config is user-editable, never serve stale for long — network first
+  // config is user-editable, never serve stale for long — network first, cache on success
   if (url.pathname.startsWith('/config/')) {
-    e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+    e.respondWith(
+      fetch(e.request)
+        .then((r) => {
+          if (r.ok) {
+            const c = r.clone();
+            caches.open(CACHE).then((cache) => cache.put(e.request, c));
+          }
+          return r;
+        })
+        .catch(() => caches.match(e.request)),
+    );
     return;
   }
 

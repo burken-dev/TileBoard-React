@@ -1,12 +1,25 @@
 # TileBoard
 
-This is a simple yet highly customizable dashboard for Home Assistant. The main goal of this project was to create a simple dashboard with an easy way to edit and add functionality with minimum knowledge of javascript and html.
+This is a highly customizable dashboard for Home Assistant, built for a wall tablet or kiosk display. Editing and adding functionality requires basic JavaScript knowledge — the whole dashboard is defined in a `config.js` file.
 
-This repository is a React + TypeScript rewrite of the original AngularJS [TileBoard](https://github.com/resoai/TileBoard) by [resoai](https://github.com/resoai). All configuration formats, tile types, and behaviors from the original have been ported; the config file keeps the same shape, but uses plain string literals instead of the legacy global constants.
+This repository is a React + TypeScript rewrite of the original AngularJS TileBoard. Tile types and behaviors were ported, but the configuration format is new: plain string literals replace the legacy global constants, and configs are not drop-in compatible. See [docs/migration-from-original-tileboard.md](docs/migration-from-original-tileboard.md) for migrating an old config.
+
+## Who TileBoard is for
+
+TileBoard-React is built **primarily for the author's own wall-mounted tablets and kiosks**, and shared openly as a **wall tablet / kiosk dashboard for technical users**: people comfortable writing a JavaScript config file who want exact control over layout, multiple dashboards, camera streams, a screensaver with slides, and an offline-capable shell that runs unattended on a tablet.
+
+**Non-goals** (deliberate):
+
+* No GUI editor. If you want click-to-build dashboards, use Home Assistant's built-in Lovelace dashboards instead.
+* No Lovelace custom card or panel — TileBoard is a standalone app.
+* No SSR, routing framework, or energy dashboard.
+* "Parity" with the original TileBoard is frozen. The original repository is gone (a maintained fork is linked below); migrating an old config with the migration guide replaces parity as the compatibility story.
+
+New tile types or features need a demonstrated kiosk need (open an issue describing it first). Core maintenance — fixes, validation, security, accessibility — takes priority over feature growth. A new tile type must also land with an entry in the mock test config (`public/config/test.js`), a mock entity, and a row in the tile list below.
 
 ## Links
 
-* [Original TileBoard](https://github.com/resoai/TileBoard)
+* [Original TileBoard (fork)](https://github.com/CrilleBaba/TileBoard)
 
 ## Screenshots
 
@@ -16,17 +29,28 @@ This repository is a React + TypeScript rewrite of the original AngularJS [TileB
 
 ## How to use
 
-* Make sure that you have Home Assistant 0.77 or greater installed as only new authentication system is supported from now on
-* Clone/download this repository
-* Install dependencies and build: `npm install`, `npm run build`
-* Create a directory called `tileboard` inside `www` directory in HA's config path and copy the contents of `dist/` there
-* TileBoard will be available at `http://HASS_IP:8123/local/tileboard/` and will prompt you for your login credentials after restarting Home Assistant
+Docker (below) is the recommended way to run TileBoard. If you prefer static hosting, build the app (`npm install && npm run build`) or unpack a release zip and serve `dist/` from the web root (`/`) of any static HTTP server (nginx, Caddy, etc.); the app expects to be served at `/` because `/config/`, `/sw.js`, and `/assets/` are root-relative.
 
 For development against a local Home Assistant instance run `npm run dev` and open the printed URL.
 
 ## Docker
 
 A Docker image is provided. It builds the app and serves the static files with nginx on port `80`.
+
+Quick start with the published image (from v0.1.0):
+
+```sh
+docker pull ghcr.io/burken-dev/tileboard:v0.1.0
+mkdir -p ./tileboard-config
+docker run -d --name tileboard -p 80:80 -v "$PWD/tileboard-config:/app/config" ghcr.io/burken-dev/tileboard:v0.1.0
+# First start seeds config.example.js into the volume; copy it, then edit serverUrl + authToken:
+cp ./tileboard-config/config.example.js ./tileboard-config/config.js
+```
+
+Then open `http://<your-host>/` (refresh if it opened before the config existed). Coming from the original TileBoard? Follow
+[docs/migration-from-original-tileboard.md](docs/migration-from-original-tileboard.md).
+
+Alternatively, build the image yourself:
 
 ```sh
 docker build -t tileboard .
@@ -41,7 +65,7 @@ Then open `http://localhost:8080`.
 
 If you previously mounted single files (at `/usr/share/nginx/html/config.js` and `/usr/share/nginx/html/styles/custom.css`), put those files into a mounted `config/` folder instead.
 
-The image seeds default files into the `config/` volume on startup (only files that don't already exist): `config.example.js`, the `manifest.webmanifest`, reference configs, and example backgrounds in `images/`. Mount your own `config/` folder to customize:
+The image seeds default files into the `config/` volume on startup (only files that don't already exist): `config.example.js`, the `manifest.webmanifest`, and example backgrounds in `images/`. Mount your own `config/` folder to customize:
 
 * `config/config.js` — your dashboard configuration. Copy from the seeded `config/config.example.js` as a starting point.
 * `config/styles/custom.css` — your custom CSS, loaded at runtime (see *Custom CSS Styles* below). Create this file in your mounted folder to enable custom styles.
@@ -88,7 +112,8 @@ var CONFIG = {
    /* serverUrl: The URL to your HomeAssistant server */
    serverUrl: 'http://hassio.local:8123',
    /* authToken: Optional long-lived token that you can create in your HomeAssistant.
-    * Only recommended when TileBoard is not exposed to the internet.
+    * Stored in plaintext in this file — see SECURITY.md for the threat model.
+     * Only recommended when TileBoard is not exposed to the internet.
     */
    authToken: null,
    /* pingConnection: Set to false to disable pinging of the websocket connection.
@@ -439,7 +464,8 @@ The `type` field accepts the following string literals:
 'cover', 'cover_toggle', 'fan', 'input_boolean', 'light', 'text_list', 'input_number',
 'input_select', 'input_datetime', 'camera', 'camera_thumbnail', 'camera_stream', 'scene',
 'slider', 'iframe', 'door_entry', 'weather', 'climate', 'media_player', 'custom', 'alarm',
-'weather_list', 'vacuum', 'popup_iframe', 'dimmer_switch', 'gauge', 'graph', 'image'
+'weather_list', 'vacuum', 'popup_iframe', 'dimmer_switch', 'gauge', 'graph', 'image',
+'multi' // React-specific: rotates between child tiles in `items`
 ```
 
 ### Slider config (used for 'slider' tiles and 'light'.sliders)
@@ -489,7 +515,7 @@ As you may notice we use `@`/`&` prefixes to get a value inside objects (entitie
 * `@` is relative to the current entity: `@attributes.friendly_name`, `@state`
 * `&` is global and requires at least three dot-separated segments: `&sensor.kitchen_temp.state`, `&sensor.kitchen_temp.attributes.unit_of_measurement`
 
-Read more in the [original wiki article](https://github.com/resoai/TileBoard/wiki/Templates).
+Template syntax is covered by the examples above and in `public/config/config.example.js`.
 
 ### Events
 
@@ -600,7 +626,7 @@ All legacy themes are supported via `customTheme`: `transparent`, `material`, `w
 
 ## Tablet and mobile configuration
 
-For tablet configuration use the `'compact'` theme and reduce padding. For mobile setups check the [original wiki article](https://github.com/resoai/TileBoard/wiki/Mobile-configuration).
+For tablet configuration use the `'compact'` theme and reduce padding. On narrow screens the same config reflows; the mock config's "Layout torture" page shows the extremes.
 
 ## Breaking changes vs the original
 
@@ -609,9 +635,11 @@ For tablet configuration use the `'compact'` theme and reduce padding. For mobil
 * `window.openPage`, `window.showScreensaver`, `window.hideScreensaver`, `window.setDisplayMode`, `window.toggleDisplayMode` are the supported automation entry points.
 * The `date` header item format uses date-fns tokens (the documented default `'EEEE, LLLL dd'` works as-is; exotic Angular tokens may need adjustment).
 
+Step-by-step migration from an original TileBoard config: see [docs/migration-from-original-tileboard.md](docs/migration-from-original-tileboard.md). Configs are validated on load: wrong value types or missing required fields stop loading and show the exact field path, while unrecognized keys (such as leftover legacy keys) log console warnings and show a dismissible warning notification without crashing the dashboard.
+
 ## Contribution
 
-Please feel free to post an issue or pull request and we will sort it out.
+Please feel free to post an issue or pull request and we will sort it out. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, the pre-push gates, scope rules, and the release checklist. Security issues go through GitHub private vulnerability reporting — see [SECURITY.md](SECURITY.md).
 
 ### Dependency maintenance
 

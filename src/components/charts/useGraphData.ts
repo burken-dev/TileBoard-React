@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { HaEntity, TileConfig } from '../../config/types';
 import { getHistory } from '../../ha/services';
-import { useAppStore } from '../../store';
+import { translate } from '../../i18n/translations';
+import { getAppStore, useAppStore } from '../../store';
 import { getItemFieldValue } from '../../utils/fields';
 import { callFunction } from '../../utils/functions';
 import { buildHistoryModel } from '../../utils/graph';
@@ -27,15 +28,26 @@ function fieldOptions(key: string, states: Record<string, HaEntity>, item: TileC
   return getItemFieldValue(key, states, item, entity) as Record<string, unknown> | undefined;
 }
 
+function resolveLocale(locale?: string): string | undefined {
+  if (locale !== undefined) return locale;
+  try {
+    return getAppStore().config.locale;
+  } catch {
+    return undefined;
+  }
+}
+
 export function loadGraphModel(
   item: TileConfig,
   entity: HaEntity | null,
   states: Record<string, HaEntity>,
   scope: GraphScope,
+  locale?: string,
 ): Promise<{ model: ChartModel; options?: Record<string, unknown> } | { error: string }> {
+  const resolvedLocale = resolveLocale(locale);
   const entityId =
     (getItemFieldValue('history.entity', states, item, entity) as string) || entity?.entity_id;
-  if (!entityId) return Promise.resolve({ error: 'No entity was specified' });
+  if (!entityId) return Promise.resolve({ error: translate(resolvedLocale, 'graph.noEntity') });
 
   const options =
     scope === 'graph'
@@ -54,7 +66,7 @@ export function loadGraphModel(
   const startDate = new Date(Date.now() - offset).toISOString();
 
   return getHistory(startDate, entityId).then((data) => {
-    if (!data || data.length === 0) return { error: 'No history data found' };
+    if (!data || data.length === 0) return { error: translate(resolvedLocale, 'graph.noData') };
     const series = data as unknown as Array<Array<Record<string, unknown>>>;
     const seriesMeta = series.map((points) => {
       const first = points[0] ?? {};
@@ -72,6 +84,7 @@ export function loadGraphModel(
 
 export function useGraphData(item: TileConfig, entity: HaEntity | null, scope: GraphScope): GraphData {
   const states = useAppStore((s) => s.entities);
+  const locale = useAppStore((s) => s.config.locale);
   const [data, setData] = useState<GraphData>({ isLoading: true, error: null });
 
   useEffect(() => {
@@ -80,14 +93,14 @@ export function useGraphData(item: TileConfig, entity: HaEntity | null, scope: G
     const load = () => {
       if (inFlight) return;
       inFlight = true;
-      loadGraphModel(item, entity, states, scope)
+      loadGraphModel(item, entity, states, scope, locale)
         .then((result) => {
           if (cancelled) return;
           if ('error' in result) setData({ isLoading: false, error: result.error });
           else setData({ model: result.model, options: result.options, isLoading: false, error: null });
         })
         .catch(() => {
-          if (!cancelled) setData({ isLoading: false, error: 'No history data found' });
+          if (!cancelled) setData({ isLoading: false, error: translate(locale, 'graph.noData') });
         })
         .finally(() => {
           inFlight = false;
@@ -102,7 +115,7 @@ export function useGraphData(item: TileConfig, entity: HaEntity | null, scope: G
     };
     // ponytail: fixed 60s refresh keeps the trailing point current on live dashboards;
     // switch to a throttled `states` dep if per-change freshness matters more.
-  }, [item, scope]);
+  }, [item, scope, locale]);
 
   return data;
 }

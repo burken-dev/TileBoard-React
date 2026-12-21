@@ -71,6 +71,8 @@ describe('Pages', () => {
     const { container } = render(<Pages />);
     const items = container.querySelectorAll('.pages-menu--item');
     expect(items).toHaveLength(2);
+    expect(items[0].tagName).toBe('BUTTON');
+    expect(items[0].getAttribute('aria-label')).toBeTruthy();
     fireEvent.click(items[1]);
     expect(items[1].className).toContain('-active');
     expect(items[0].className).not.toContain('-active');
@@ -155,8 +157,10 @@ describe('Pages', () => {
 
     fireEvent.pointerDown(scrollItem, { clientY: 300 });
     fireEvent.pointerMove(scrollItem, { clientY: 100 });
-    // Transform should NOT be set on drag since target is in a scrollable element
-    expect(pagesEl.style.transform).toBe('translate(0px, 0%)');
+    // Transform should NOT be set on drag since target is in a scrollable element.
+    // jsdom serializes the zero length as either `0` or `0px` depending on
+    // the write path, so accept both — the invariant is a zero offset.
+    expect(pagesEl.style.transform).toMatch(/^translate\(0(px)?, 0%\)$/);
   });
 
   it('input_select opens select overlay with page-overlay, choosing option calls service and closes', () => {

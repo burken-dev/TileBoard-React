@@ -1,9 +1,11 @@
-import { lazy, Suspense, type CSSProperties } from 'react';
+import { lazy, Suspense, useRef, type CSSProperties } from 'react';
 import type { TileConfig } from '../../config/types';
+import { translate } from '../../i18n/translations';
 import { useAppStore } from '../../store';
 import { entityTitle, getItemEntity } from '../../utils/entity';
 import { getItemFieldValue } from '../../utils/fields';
 import { useGraphData } from '../charts/useGraphData';
+import { usePopupBehavior } from './usePopupBehavior';
 
 // ponytail: lazy Graph so the chart chunk only loads when the popup opens,
 // not at startup (App mounts GraphPopup which returns null when closed).
@@ -17,7 +19,10 @@ export default function GraphPopup() {
 
 function GraphPopupContent({ item }: { item: TileConfig }) {
   const closeGraph = useAppStore((s) => s.closeGraph);
+  const locale = useAppStore((s) => s.config.locale);
   const states = useAppStore((s) => s.entities);
+  const ref = useRef<HTMLDivElement>(null);
+  usePopupBehavior(ref, closeGraph);
 
   const entity = getItemEntity(item, states);
   const { model, options, isLoading, error } = useGraphData(item, entity, 'history');
@@ -27,6 +32,9 @@ function GraphPopupContent({ item }: { item: TileConfig }) {
 
   return (
     <div
+      ref={ref}
+      role="dialog"
+      aria-modal="true"
       className={
         'history-popup' +
         (classes ? ' ' + (Array.isArray(classes) ? classes.join(' ') : String(classes)) : '')
@@ -34,15 +42,20 @@ function GraphPopupContent({ item }: { item: TileConfig }) {
     >
       <div className="history-popup-container" style={styles}>
         <div className="history-popup-title">
-          <div className="history-popup-close" onClick={() => closeGraph()}>
+          <button
+            type="button"
+            className="history-popup-close"
+            aria-label={translate(locale, 'popup.close')}
+            onClick={() => closeGraph()}
+          >
             <i className="mdi mdi-close" />
-          </div>
+          </button>
           {entityTitle(item, entity, states)}
         </div>
         <div className="history-popup-container history-popup-container--canvas">
           <div className="history-popup--canvas">
             <div className="history-popup--placeholder">
-              {isLoading && !error && <span>Loading history data...</span>}
+              {isLoading && !error && <span>{translate(locale, 'graph.loading')}</span>}
               {error && <span>{error}</span>}
             </div>
             {!isLoading && !error && model && (

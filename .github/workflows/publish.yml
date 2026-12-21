@@ -36,6 +36,12 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Verify tag matches package version
+        if: github.ref_type == 'tag'
+        run: |
+          PKG=$(node -p "require('./package.json').version")
+          test "v${PKG}" = "${{ github.ref_name }}"
+
       - name: Build and push
         uses: docker/build-push-action@v7
         with:
@@ -43,8 +49,27 @@ jobs:
           push: true
           tags: ${{ steps.tags.outputs.tags }}
 
+      - name: Build static files for release zip
+        if: github.ref_type == 'tag'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build dist for release zip
+        if: github.ref_type == 'tag'
+        run: |
+          npm ci
+          npm run build
+
+      - name: Package release zip
+        if: github.ref_type == 'tag'
+        run: |
+          (cd dist && zip -qr "../tileboard-${{ github.ref_name }}.zip" .)
+
       - name: Create GitHub Release
         if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v3
         with:
           generate_release_notes: true
+          files: tileboard-${{ github.ref_name }}.zip

@@ -32,9 +32,9 @@ describe('parseHtmlToReact', () => {
     expect(el.style.fontSize).toBe('14px');
   });
 
-  it('sanitizes dangerous tags such as script, iframe, object, embed, link, meta, applet, frame, and frameset', () => {
+  it('sanitizes dangerous tags such as script, iframe, object, embed, link, meta, base, applet, frame, and frameset', () => {
     const html =
-      '<div>Safe Content<script>alert("hack")</script><iframe src="evil.com"></iframe><object data="evil.swf"></object><embed src="evil.swf"><link rel="stylesheet" href="evil.css"><meta http-equiv="refresh" content="0"></div>';
+      '<div>Safe Content<script>alert("hack")</script><iframe src="evil.com"></iframe><object data="evil.swf"></object><embed src="evil.swf"><link rel="stylesheet" href="evil.css"><meta http-equiv="refresh" content="0"><base href="https://evil.example/"></div>';
     const reactNode = parseHtmlToReact(html);
     const { container } = render(React.createElement('div', null, reactNode));
 
@@ -44,6 +44,7 @@ describe('parseHtmlToReact', () => {
     expect(container.querySelector('embed')).toBeNull();
     expect(container.querySelector('link')).toBeNull();
     expect(container.querySelector('meta')).toBeNull();
+    expect(container.querySelector('base')).toBeNull();
     expect(container.textContent).toBe('Safe Content');
   });
 
@@ -81,6 +82,45 @@ describe('parseHtmlToReact', () => {
 
     const dataImg = container.querySelector('#data-img');
     expect(dataImg?.getAttribute('src')).toBe('data:image/png;base64,iVBORw0KGgo=');
+  });
+
+  it('strips javascript: from xlink:href and data: URLs from href but keeps data:image on img src', () => {
+    const html =
+      '<svg width="10" height="10"><a id="xlink" xlink:href="javascript:alert(1)">x</a></svg><a id="data-href" href="data:image/svg+xml,%3Csvg%3E">d</a><img id="ok-img" src="data:image/png;base64,AAAA" alt="ok"/>';
+    const reactNode = parseHtmlToReact(html);
+    const { container } = render(React.createElement('div', null, reactNode));
+
+    expect(container.querySelector('#xlink')?.getAttribute('xlink:href')).toBeNull();
+    expect(container.querySelector('#data-href')?.getAttribute('href')).toBeNull();
+    expect(container.querySelector('#ok-img')?.getAttribute('src')).toBe(
+      'data:image/png;base64,AAAA',
+    );
+  });
+
+  it('strips control-char obfuscated URLs, style, svg animations, mathml, forms, and svg data URIs', () => {
+    const html = [
+      '<a id="tab-js" href="java&#x09;script:alert(1)">tab</a>',
+      '<style>body{display:none}</style><p id="kept">ok</p>',
+      '<svg><animate attributeName="href" values="javascript:alert(1)"/></svg>',
+      '<math><mtext>x</mtext></math>',
+      '<form action="https://evil.example"><input name="x"></form>',
+      '<img id="svg-img" src="data:image/svg+xml,%3Csvg%3E" alt="x"/>',
+      '<img id="png-img" src="data:image/png;base64,AAAA" alt="y"/>',
+    ].join('');
+    const reactNode = parseHtmlToReact(html);
+    const { container } = render(React.createElement('div', null, reactNode));
+
+    expect(container.querySelector('#tab-js')?.getAttribute('href')).toBeNull();
+    expect(container.querySelector('style')).toBeNull();
+    expect(container.querySelector('#kept')?.textContent).toBe('ok');
+    expect(container.querySelector('animate')).toBeNull();
+    expect(container.querySelector('math')).toBeNull();
+    expect(container.querySelector('form')).toBeNull();
+    expect(container.querySelector('input')).toBeNull();
+    expect(container.querySelector('#svg-img')?.getAttribute('src')).toBeNull();
+    expect(container.querySelector('#png-img')?.getAttribute('src')).toBe(
+      'data:image/png;base64,AAAA',
+    );
   });
 
   it('handles multiple root nodes using a Fragment', () => {

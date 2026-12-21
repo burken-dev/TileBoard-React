@@ -156,6 +156,21 @@ describe('Screensaver controls', () => {
     expect(slides[0].classList.contains('-active')).toBe(true);
   });
 
+  it('localizes button labels with the locale prop', () => {
+    const { container } = render(
+      <ScreensaverControls
+        buttons={[{ type: 'previous' }, { type: 'play_pause' }]}
+        position="bottom-center"
+        paused={false}
+        onAction={() => {}}
+        locale="sv-se"
+      />,
+    );
+    const buttons = container.querySelectorAll('.screensaver-button');
+    expect(buttons[0].getAttribute('aria-label')).toBe('Föregående bild');
+    expect(buttons[1].getAttribute('aria-label')).toBe('Pausa bildspel');
+  });
+
   it('renders no control bar when buttons is an empty list', () => {
     const { container } = render(
       <ScreensaverControls

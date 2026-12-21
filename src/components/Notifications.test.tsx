@@ -1,5 +1,5 @@
-import { act, fireEvent, render } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Notifications from './Notifications';
 import { createAppStore, getAppStore } from '../store';
 import type { TileBoardConfig } from '../config/types';
@@ -10,6 +10,11 @@ describe('Notifications', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     createAppStore(config);
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
   });
 
   it('renders notification with type class and HTML message', () => {
@@ -57,5 +62,47 @@ describe('Notifications', () => {
     });
     fireEvent.click(container.querySelector('.noty-close')!);
     expect(getAppStore().notifications).toHaveLength(0);
+  });
+
+  it('close control is a labelled button and container is aria-live', () => {
+    const { container } = render(<Notifications />);
+    act(() => {
+      getAppStore().addNotification({ id: 90, message: 'hej' });
+    });
+    const close = container.querySelector('.noty-close')!;
+    expect(close.tagName).toBe('BUTTON');
+    expect(close.getAttribute('aria-label')).toBeTruthy();
+    expect(container.querySelector('.noties-container')?.getAttribute('aria-live')).toBe(
+      'polite',
+    );
+  });
+
+  it('strips script and event-handler attributes from message HTML', () => {
+    const { container } = render(<Notifications />);
+    act(() => {
+      getAppStore().addNotification({
+        id: 6,
+        message: '<img src="x" onerror="alert(1)"><script>alert(1)</script>säkert',
+      });
+    });
+    const messages = container.querySelectorAll('.noty-message');
+    const msg = messages[messages.length - 1]!;
+    expect(msg.querySelector('script')).toBeNull();
+    expect(msg.querySelector('img')?.getAttribute('onerror')).toBeNull();
+    expect(msg.textContent).toContain('säkert');
+  });
+
+  it('keeps safe HTML in notification message', () => {
+    const { container } = render(<Notifications />);
+    act(() => {
+      getAppStore().addNotification({
+        id: 7,
+        message: '<b>fet</b> <a href="https://example.com">länk</a>',
+      });
+    });
+    const messages = container.querySelectorAll('.noty-message');
+    const msg = messages[messages.length - 1]!;
+    expect(msg.querySelector('b')?.textContent).toBe('fet');
+    expect(msg.querySelector('a')?.getAttribute('href')).toBe('https://example.com');
   });
 });

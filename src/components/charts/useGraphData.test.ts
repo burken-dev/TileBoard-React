@@ -78,4 +78,24 @@ describe('loadGraphModel', () => {
     expect(getHistoryMock).toHaveBeenCalledWith('2024-01-01T00:00:00.000Z', 'sensor.temp');
     expect(result).toEqual({ error: 'No history data found' });
   });
+
+  it('localizes error messages when locale is sv-se', async () => {
+    expect(
+      await loadGraphModel(
+        item({ id: 'sensor.missing' }),
+        null,
+        getAppStore().entities,
+        'history',
+        'sv-se',
+      ),
+    ).toEqual({
+      error: 'Ingen entitet angiven',
+    });
+    getHistoryMock.mockResolvedValue([]);
+    expect(
+      await loadGraphModel(item(), entity, getAppStore().entities, 'history', 'sv-se'),
+    ).toEqual({
+      error: 'Ingen historikdata hittades',
+    });
+  });
 });

@@ -6,6 +6,7 @@ import {
 } from 'home-assistant-js-websocket';
 import type { AuthData, Connection } from 'home-assistant-js-websocket';
 import type { EntityStates, EventConfig } from '../config/types';
+import { translate } from '../i18n/translations';
 import { getAppStore } from '../store';
 import { setConnection, sendMessage, setMockMode } from './services';
 import { callFunction } from '../utils/functions';
@@ -118,8 +119,8 @@ export function initConnection(): void {
         if (!config.ignoreErrors) {
           addNotification({
             type: 'error',
-            title: 'Connection',
-            message: 'Connection error',
+            title: translate(config.locale, 'connection.title'),
+            message: translate(config.locale, 'connection.error'),
             lifetime: 10,
           });
         }
@@ -166,10 +167,11 @@ function pingConnection(connection: Connection): void {
     if (success) return;
     const { addNotification } = getAppStore();
     getAppStore().setStatus('reconnecting');
+    const pingLocale = getAppStore().config.locale;
     addNotification({
       type: 'warning',
-      title: 'Ping unsuccessful',
-      message: 'Trying to reconnect',
+      title: translate(pingLocale, 'connection.pingTitle'),
+      message: translate(pingLocale, 'connection.pingFailed'),
       id: 'ping',
     });
     connection.reconnect();
@@ -179,8 +181,8 @@ function pingConnection(connection: Connection): void {
       getAppStore().removeNotification('ping');
       addNotification({
         type: 'success',
-        title: 'Reconnection',
-        message: 'Reconnection successful',
+        title: translate(pingLocale, 'connection.reconnectedTitle'),
+        message: translate(pingLocale, 'connection.reconnected'),
         lifetime: 1,
         id: 'ping-ok',
       });

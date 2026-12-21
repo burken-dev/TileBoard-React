@@ -1,4 +1,7 @@
+import { useRef } from 'react';
+import { translate } from '../../i18n/translations';
 import { useAppStore } from '../../store';
+import { usePopupBehavior } from './usePopupBehavior';
 import { getItemEntity } from '../../utils/entity';
 import {
   datetimePlaceholder,
@@ -15,22 +18,29 @@ export default function DatetimePopup() {
   const inputDatetimeDigit = useAppStore((s) => s.inputDatetimeDigit);
   const clearDatetimeChar = useAppStore((s) => s.clearDatetimeChar);
   const sendDatetime = useAppStore((s) => s.sendDatetime);
+  const locale = useAppStore((s) => s.config.locale);
+  const entity = activeDatetime ? getItemEntity(activeDatetime, states) : null;
+  const ref = useRef<HTMLDivElement>(null);
+  usePopupBehavior(ref, closeDatetime, Boolean(activeDatetime && entity));
 
-  if (!activeDatetime) return null;
-  const entity = getItemEntity(activeDatetime, states);
-  if (!entity) return null;
+  if (!activeDatetime || !entity) return null;
 
   const placeholder = datetimePlaceholder(entity);
   const { filled, remaining } = interleaveDigits(placeholder, datetimeInput);
   const valid = datetimeValid(placeholder, datetimeInput);
 
   return (
-    <div className="datetime-popup">
+    <div className="datetime-popup" ref={ref} role="dialog" aria-modal="true">
       <div className="datetime-popup-overlay" onClick={() => closeDatetime()} />
       <div className="datetime-popup-container">
-        <div className="datetime-popup-close" onClick={() => closeDatetime()}>
+        <button
+          type="button"
+          className="datetime-popup-close"
+          aria-label={translate(locale, 'popup.close')}
+          onClick={() => closeDatetime()}
+        >
           <i className="mdi mdi-close" />
-        </div>
+        </button>
         <div className="datetime-popup-state">
           <span>{entityState(activeDatetime, entity, states)}</span>
         </div>
