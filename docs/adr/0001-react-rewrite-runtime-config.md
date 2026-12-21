@@ -26,10 +26,12 @@ small subset of the config, and no release existed (`0.0.0`, no tags).
 2. **Runtime `config.js` stays the configuration model.** It sets
    `window.CONFIG`, is loaded without a rebuild, supports `?config=`
    multi-dashboard setups and full JavaScript functions, and is now
-   validated strictly against the zod schema (unknown keys and wrong
-   types are config errors). Nested overlay tiles (`fullscreen`,
-   `layout.camera`) may omit `id`/`position` because the runtime
-   inherits them from the parent tile.
+   validated against the zod schema: wrong types and missing required
+   fields fail fast with the exact field path, while unrecognized keys
+   preserve the dashboard and surface as console/UI warnings. `fullscreen`
+   overlay tiles may omit `id`/`position` because `CameraPopup` inherits
+   them from the parent tile, while `layout.camera` (`DoorEntryPopup`)
+   and `multi` children require `id` and may omit `position`.
 3. **Feature expansion is frozen until the productization baseline
    lands:** first versioned release, real validation + migration guide,
    security hardening (sanitized HTML, report-only CSP, Docker-ignore
@@ -45,8 +47,10 @@ small subset of the config, and no release existed (`0.0.0`, no tags).
 
 - Users must migrate legacy configs by hand (guide provided); there is
   no automatic converter.
-- A config error now fails fast with the exact field path instead of
-  rendering half-broken tiles — stricter, but visible.
+- Wrong types or missing required fields fail fast with the exact field
+  path instead of rendering half-broken tiles, while unrecognized keys
+  (e.g. legacy keys or custom helper properties) warn without crashing
+  the dashboard.
 - The kiosk niche is narrow by design: GUI-first users are served by
   Lovelace, and this project competes on runtime-code control, offline
   shell, and unattended-tablet reliability rather than breadth.

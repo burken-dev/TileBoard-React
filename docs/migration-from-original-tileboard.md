@@ -41,16 +41,17 @@ token-by-token adjustment.
 
 ## Legacy keys to remove
 
-Configs are validated strictly: an unrecognized key fails the whole config
-with the exact field path, so legacy keys with no React counterpart must be
-deleted. Known examples:
+Known fields are type-checked on load, while unrecognized keys (such as leftover
+legacy keys with no React counterpart) log console warnings and show a
+dismissible warning notification. Remove them cleanly when migrating:
 
 | Legacy key | Found on | Action |
 |---|---|---|
 | `useHvacMode` | `climate` tiles | Delete — the React climate tile shows the mode selector when the entity exposes `hvac_modes` attributes; the legacy key has no effect |
 
-If startup shows a config error, the message names the offending key and its
-path — remove or replace it as above and reload.
+If startup shows a config warning notification (or a config error for a wrong
+value type or missing required field), check the named key and path and
+remove or replace it as above.
 
 ## Example
 
@@ -96,7 +97,8 @@ var CONFIG = {
 };
 ```
 
-Configs are validated strictly when loaded: unknown keys and wrong value types
-produce a config error page naming the exact field path
-(e.g. `pages[0].groups[0].items[0].widht: Unrecognized key: "widht"`). Fix the
-named field and reload.
+Known fields are type-checked when loaded: missing required fields or wrong
+value types stop loading with a config error naming the exact field path, while
+unrecognized keys (e.g. `pages[0].groups[0].items[0].widht: Unrecognized key`)
+surface as console warnings and a dismissible warning notification so your
+dashboard still loads. Fix the named field and reload.
