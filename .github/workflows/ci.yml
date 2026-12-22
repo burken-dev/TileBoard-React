@@ -37,3 +37,34 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: docker build -t tileboard:ci .
+
+  dependabot-metadata:
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Fetch Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Write metadata artifact
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          UPDATE_TYPE: ${{ steps.metadata.outputs.update-type }}
+        run: |
+          jq -n \
+            --argjson pr_number "$PR_NUMBER" \
+            --arg head_sha "$HEAD_SHA" \
+            --arg update_type "$UPDATE_TYPE" \
+            '{pr_number: $pr_number, head_sha: $head_sha, update_type: $update_type}' \
+            > dependabot-metadata.json
+      - name: Upload metadata artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: dependabot-metadata
+          path: dependabot-metadata.json
+          retention-days: 1

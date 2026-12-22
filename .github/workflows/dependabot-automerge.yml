@@ -1,26 +1,81 @@
 name: Dependabot auto-merge
 
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_run:
+    workflows: ['CI']
+    types: [completed]
 
 permissions:
+  actions: read
   contents: write
   pull-requests: write
 
 jobs:
   automerge:
     runs-on: ubuntu-latest
-    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     steps:
-      - name: Fetch Dependabot metadata
-        id: metadata
-        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98
+      - name: Download Dependabot metadata
+        uses: actions/download-artifact@v8
         with:
+          name: dependabot-metadata
+          run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Enable auto-merge for patch and minor updates
-        if: steps.metadata.outputs.update-type == 'version-update:semver-patch' || steps.metadata.outputs.update-type == 'version-update:semver-minor'
-        run: gh pr merge --auto --rebase "$PR_URL"
+      - name: Merge or enable auto-merge for patch and minor updates
         env:
-          PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          EXPECTED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          PR_NUMBER=$(jq -r '.pr_number' dependabot-metadata.json)
+          ARTIFACT_SHA=$(jq -r '.head_sha' dependabot-metadata.json)
+          UPDATE_TYPE=$(jq -r '.update_type' dependabot-metadata.json)
+
+          if [[ "$ARTIFACT_SHA" != "$EXPECTED_SHA" ]]; then
+            echo "Artifact SHA ($ARTIFACT_SHA) does not match workflow_run head_sha ($EXPECTED_SHA)"
+            exit 1
+          fi
+
+          if [[ "$UPDATE_TYPE" != "version-update:semver-patch" && "$UPDATE_TYPE" != "version-update:semver-minor" ]]; then
+            echo "Skipping update-type: $UPDATE_TYPE"
+            exit 0
+          fi
+
+          PR_JSON=$(gh api "repos/${REPO}/pulls/${PR_NUMBER}")
+          PR_STATE=$(jq -r '.state' <<< "$PR_JSON")
+          PR_DRAFT=$(jq -r '.draft' <<< "$PR_JSON")
+          PR_AUTHOR=$(jq -r '.user.login' <<< "$PR_JSON")
+          PR_HEAD_SHA=$(jq -r '.head.sha' <<< "$PR_JSON")
+          PR_HEAD_REPO=$(jq -r '.head.repo.full_name' <<< "$PR_JSON")
+          PR_URL=$(jq -r '.html_url' <<< "$PR_JSON")
+
+          if [[ "$PR_STATE" != "open" || "$PR_DRAFT" != "false" ]]; then
+            echo "PR #${PR_NUMBER} is not open/ready (state=${PR_STATE}, draft=${PR_DRAFT}); skipping."
+            exit 0
+          fi
+          if [[ "$PR_AUTHOR" != "dependabot[bot]" || "$PR_HEAD_REPO" != "$REPO" || "$PR_HEAD_SHA" != "$EXPECTED_SHA" ]]; then
+            echo "PR #${PR_NUMBER} verification failed (author=${PR_AUTHOR}, repo=${PR_HEAD_REPO}, sha=${PR_HEAD_SHA})."
+            exit 1
+          fi
+
+          UNVERIFIED=$(gh api --paginate "repos/${REPO}/pulls/${PR_NUMBER}/commits" \
+            --jq '[.[] | select(.author.login != "dependabot[bot]" or .commit.verification.verified != true)] | length')
+          if [[ "$UNVERIFIED" != "0" ]]; then
+            echo "PR #${PR_NUMBER} contains unverified or non-Dependabot commits; refusing to merge."
+            exit 1
+          fi
+
+          MERGE_STATE=$(gh pr view "$PR_URL" --json mergeStateStatus --jq '.mergeStateStatus')
+          if [[ "$MERGE_STATE" == "DIRTY" ]]; then
+            echo "PR #${PR_NUMBER} has merge conflicts; waiting for Dependabot to rebase."
+            exit 0
+          elif [[ "$MERGE_STATE" == "CLEAN" ]]; then
+            gh pr merge --rebase "$PR_URL"
+          else
+            gh pr merge --auto --rebase "$PR_URL" || gh pr merge --rebase "$PR_URL"
+          fi
